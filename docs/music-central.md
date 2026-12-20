@@ -16,6 +16,7 @@ Notes for building `music-central`. Nothing here is built yet.
 - A release can have several covers, for example one from the Cover Art Archive and one an admin added. The one shown is marked by a flag on its row.
 - A release with no cover after the retries is flagged so an admin can find it. An admin can add a cover by hand.
 - Only one user exists in practice, but the data model supports any number of users.
+- Each user authenticates with their own JWT, issued by `music-central`. Admin rights belong to a special admin account, such as a service account. All other users are regular users.
 - Tags are one shared set. Tags with the same name share one entry. Each tag on a release records its source: a user, or MusicBrainz.
 - Releases, artists and tags are shared catalog data. Scores, reviews and lists belong to a user and point at catalog releases.
 - An item that `music-metadata` cannot match yet is stored as pending with its original text, hidden from the API, and retried about 3 times, 5 minutes apart. If it still does not match, it is escalated to an admin, who resolves it by hand, for example by choosing the MusicBrainz release. A migrated album's score and review are attached to the release once it resolves.
@@ -32,5 +33,4 @@ Notes for building `music-central`. Nothing here is built yet.
 ## Open questions
 
 - What the REST API looks like.
-- Auth for writes.
-- How the admin sees and resolves escalated items and releases without a cover, and how a user becomes an admin.
+- How the admin sees and resolves escalated items and releases without a cover.
