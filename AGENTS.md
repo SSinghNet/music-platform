@@ -4,6 +4,8 @@ Parent repo for the music services. Each service is a git submodule with its own
 
 `docs/architecture.md` describes how the services fit together, including planned ones. Read `docs/music-central.md` and `docs/legacy-migration.md` before designing or building those.
 
+Planned work is listed in `docs/tasks.md`. When the owner says "do work" or asks what tasks there are, use the `do-work` skill in `.agents/skills/do-work/SKILL.md`. It lists the tasks and implements only what the owner approves.
+
 Before working inside `new-music-agg/`, `music-metadata/` or `music-contracts/`, read that folder's `AGENTS.md`.
 
 ## Submodules

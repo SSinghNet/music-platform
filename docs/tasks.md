@@ -1,0 +1,58 @@
+# Tasks
+
+Work waiting to be done, in a suggested order. The `do-work` skill reads this file. Read `docs/architecture.md`, `docs/music-central.md` and `docs/legacy-migration.md` before starting any task here.
+
+Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a decision or something outside the repos), **done**.
+
+## 1. Track lookup in music-metadata
+
+- Status: ready
+- Repos: `music-contracts`, `music-metadata`
+- What: an RPC that returns one track by MusicBrainz recording ID, with its title, artist credits, length and the releases it appears on. `music-central` treats tracks as releases, and a track match now returns only the album and the recording ID.
+- Done when: the RPC and its HTTP route work live for a known recording, tests pass, `music-contracts` is tagged with a new minor version, and `music-metadata` uses it.
+
+## 2. Edition covers in music-metadata
+
+- Status: ready
+- Repos: `music-contracts` if a field changes, `music-metadata`
+- What: when a release is looked up with an `edition_id`, return that edition's own Cover Art Archive cover if it has one, and fall back to the release group's cover. Each edition is its own release in `music-central`, so a deluxe edition must not get the original's cover.
+- Done when: a live edition with its own cover returns it, one without falls back, and tests pass. Can share a contract version with task 1.
+
+## 3. Recheck matching on fresh releases
+
+- Status: waiting until 2027-01-03
+- Repos: none changed unless the check finds problems
+- What: scrape releases published since 2026-12-20, run each through `MatchRelease` and check the matches by hand, especially imperfect or oddly dated ones. On 2026-12-20, 88% of 200 unseen releases matched, with no wrong matches found. Fix misses only with general rules, never one-off fixes.
+- Done when: the match rate and any wrong matches are reported, and any fixes are pushed with tests.
+
+## 4. Define the music-central API
+
+- Status: ready
+- Repos: `music-contracts`
+- What: write the REST API draft in `docs/music-central.md` as proto with grpc-gateway, producing an OpenAPI description for the web and mobile apps.
+- Done when: `buf lint` passes, generated code and OpenAPI are committed, and `music-contracts` is tagged.
+
+## 5. Build music-central
+
+- Status: waiting on task 4, and on tasks 1 and 2 for track and edition data
+- Repos: new `music-central` repo and submodule. Creating the GitHub repo needs the owner's approval, including whether it is public.
+- Parts, each a separate piece of work:
+  1. Service skeleton, Postgres in `docker-compose.yml`, schema and migrations
+  2. Kafka consumers for `releases` and `legacy-albums`, resolution through `music-metadata`, pending items with 3 retries 5 minutes apart, then escalation
+  3. Covers copied into S3, with retries and the shown-cover flag
+  4. Accounts, JWT login and the admin account
+  5. Public catalog, reviews, lists, charts and the new music page
+  6. Admin endpoints
+- Done when: each part runs locally with tests, and the docs are updated with anything decided while building.
+
+## 6. Build music-ssingh-migration
+
+- Status: waiting on task 5, part 2
+- Repos: new `music-ssingh-migration` repo. Creating it needs the owner's approval.
+- What: read the old MySQL database and publish one `legacy-albums` message per album, as described in `docs/legacy-migration.md`.
+- Done when: it runs against a copy of the old data into local Kafka and `music-central` imports it. Running it against production happens once, only after `music-central` and `music-metadata` are in production, and only when the owner says so.
+
+## 7. Daily scrape cron
+
+- Status: blocked until hosting is chosen
+- What: call `POST /scrape?pages=N` on `new-music-agg` once a day.
