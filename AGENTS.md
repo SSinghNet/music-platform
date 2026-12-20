@@ -1,0 +1,24 @@
+# music-platform
+
+Parent repo for the music services. Each service is a git submodule with its own repo. Shared infrastructure is in `docker-compose.yml`. See `README.md` for cloning, running and adding a service.
+
+Before working inside `new-music-agg/` or `music-metadata/`, read that folder's `AGENTS.md`.
+
+## Submodules
+
+- Run `git switch main` inside a service before editing it. `git submodule update` leaves it on a detached commit.
+- Commit and push inside the service first. Then commit the new pointer here with `git add <service>`.
+- A change to service code never belongs in a parent commit, only the pointer does.
+
+## Kafka
+
+- From the host: `localhost:9092`
+- From another container: `kafka:19092`
+
+## Comments and decisions
+
+- Write no comments in code. This includes doc comments, TODOs and commented-out code. The only exceptions are functional directives such as `//go:build` and generated markers such as `// indirect` in `go.mod`.
+- Use names and tests to make code clear. Check Go code with `grep -rnE '(^|[[:space:]])//|/\*' --include='*.go' .`, which should print nothing but directives.
+- Record why a decision was made in `docs/adr/NNNN-title.md`, with Status, Context, Decision and Consequences. Write one only for a real decision.
+- Never invent a reason. If the reason is not in the code, history or an ADR, ask.
+- Read the relevant ADRs before changing behaviour they cover.
