@@ -2,6 +2,8 @@
 
 Parent repo for the music services. Each service is a git submodule with its own repo. Shared infrastructure is in `docker-compose.yml`. See `README.md` for cloning, running and adding a service.
 
+`docs/architecture.md` describes how the services fit together, including planned ones. Read `docs/music-central.md` and `docs/legacy-migration.md` before designing or building those.
+
 Before working inside `new-music-agg/`, `music-metadata/` or `music-contracts/`, read that folder's `AGENTS.md`.
 
 ## Submodules
