@@ -2,13 +2,14 @@
 
 Parent repo for the music services. Each service is a git submodule with its own repo. Shared infrastructure is in `docker-compose.yml`. See `README.md` for cloning, running and adding a service.
 
-Before working inside `new-music-agg/` or `music-metadata/`, read that folder's `AGENTS.md`.
+Before working inside `new-music-agg/`, `music-metadata/` or `music-contracts/`, read that folder's `AGENTS.md`.
 
 ## Submodules
 
 - Run `git switch main` inside a service before editing it. `git submodule update` leaves it on a detached commit.
 - Commit and push inside the service first. Then commit the new pointer here with `git add <service>`.
 - A change to service code never belongs in a parent commit, only the pointer does.
+- For a contract change, push and tag `music-contracts` first, then update the version in each service that uses it.
 
 ## Kafka
 

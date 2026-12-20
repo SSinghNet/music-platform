@@ -5,7 +5,8 @@ Parent repo for the music services. Each service is its own repo, included here 
 | Service | What it does |
 | --- | --- |
 | [new-music-agg](https://github.com/SSinghNet/new-music-agg) | Scrapes new releases and publishes them to Kafka |
-| [music-metadata](https://github.com/SSinghNet/music-metadata) | CLI for looking up music metadata. Not in the compose stack yet |
+| [music-metadata](https://github.com/SSinghNet/music-metadata) | Looks up artists and releases over gRPC and HTTP |
+| [music-contracts](https://github.com/SSinghNet/music-contracts) | gRPC contracts and generated Go code. Not a running service |
 
 ## Clone
 
@@ -20,9 +21,10 @@ If you already cloned without submodules, run `git submodule update --init`.
 ```sh
 docker compose up --build -d
 curl -X POST 'localhost:8080/scrape?pages=1'
+curl 'localhost:8081/v1/search?query=radiohead'
 ```
 
-Releases go to the `releases` topic and job status to `scrape-jobs`.
+Releases go to the `releases` topic and job status to `scrape-jobs`. Metadata is served over HTTP on 8081 and gRPC on 9090.
 
 To run a service outside Docker, start only Kafka. It listens on `localhost:9092` for the host and `kafka:19092` for other containers.
 

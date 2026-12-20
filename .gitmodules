@@ -6,3 +6,7 @@
 	path = music-metadata
 	url = https://github.com/SSinghNet/music-metadata
 	branch = main
+[submodule "music-contracts"]
+	path = music-contracts
+	url = https://github.com/SSinghNet/music-contracts
+	branch = main
