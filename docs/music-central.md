@@ -17,8 +17,16 @@ Notes for building `music-central`. Nothing here is built yet.
 - A release with no cover after the retries is flagged so an admin can find it. An admin can add a cover by hand.
 - Only one user exists in practice, but the data model supports any number of users.
 - Each user authenticates with their own JWT, issued by `music-central`. Admin rights belong to a special admin account, such as a service account. All other users are regular users.
-- Tags are one shared set. Tags with the same name share one entry. Each tag on a release records its source: a user, or MusicBrainz.
-- Releases, artists and tags are shared catalog data. Scores, reviews and lists belong to a user and point at catalog releases.
+- Tags are one shared set. Tags with the same name share one entry. Each tag on a release records its source: MusicBrainz, or added by hand. Hand-added tags are the admin's, including the tags migrated from the old site. Users do not have their own tags.
+- Releases, artists and tags are shared catalog data. Reviews and lists belong to a user and point at catalog releases.
+- Each edition is its own release. A deluxe edition and the original are separate releases with separate reviews.
+- When a scraped title names an edition MusicBrainz does not have, so `edition_note` is set and `edition_id` is empty, the item is treated as the original release.
+- Tracks are releases too. Any release can be reviewed.
+- A user has at most one review per release, with a score from 0 to 100 and text.
+- Catalog data is fetched from `music-metadata` when an item is resolved. After that it changes only when the admin checks a release and applies an update, or edits it by hand. There is no scheduled refresh. An applied update overwrites hand edits.
+- `music-central` knows nothing about the scraper. It only consumes its events, and cannot start a scrape.
+- The source, link, publish date and special label (such as Pitchfork's Best New Album) are kept only for releases from `new-music-agg`, and shown only on the new music page.
+- Every image served comes from `music-central`'s own S3. An image given by URL is fetched and uploaded to S3 first.
 - An item that `music-metadata` cannot match yet is stored as pending with its original text, hidden from the API, and retried about 3 times, 5 minutes apart. If it still does not match, it is escalated to an admin, who resolves it by hand, for example by choosing the MusicBrainz release. A migrated album's score and review are attached to the release once it resolves.
 
 ## Using music-metadata
@@ -30,7 +38,74 @@ Notes for building `music-central`. Nothing here is built yet.
 - Measured on 2026-12-20, about 88 to 92% of scraped releases matched, with no wrong matches found.
 - MusicBrainz genres and ratings are CC BY-NC-SA, so non-commercial use only, with credit. Wikipedia text needs attribution through `source_url`.
 
-## Open questions
+## REST API
 
-- What the REST API looks like.
-- How the admin sees and resolves escalated items and releases without a cover.
+A draft. JSON under `/v1`. Defined in proto in `music-contracts` and served with grpc-gateway, like `music-metadata`, so the web and mobile apps get an OpenAPI description to generate clients from.
+
+- Auth: `Authorization: Bearer <JWT>`, with a short-lived access token and a refresh token.
+- Reads of the catalog, reviews, profiles and lists are public. Writes need a token. Everything under `/v1/admin` needs the admin account.
+- Lists are paged with `page_size` and `page_token`. Responses carry `next_page_token`.
+- Errors share one body with a code, a message and any per-field problems.
+- Pending and dismissed items appear only under `/v1/admin`.
+
+### Account
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /v1/auth/login` | Returns access and refresh tokens |
+| `POST /v1/auth/refresh` | Swaps a refresh token for new tokens |
+| `POST /v1/auth/logout` | Revokes the refresh token |
+| `GET`, `PATCH /v1/me` | Your profile |
+| `POST /v1/me/password` | Changes your password |
+
+There is no registration. The admin creates accounts and resets passwords. There is no email.
+
+### Catalog
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /v1/releases` | Filters: artist, tag, type, release date range, MusicBrainz ID. Sorting |
+| `GET /v1/releases/{id}` | Title, artists, dates, types, tags with their source, the shown cover, links, description, stats, tracks, and the other editions of the same release group |
+| `GET /v1/artists/{id}`, `GET /v1/artists/{id}/releases` | An artist and their releases in the catalog |
+| `GET /v1/tags`, `GET /v1/tags/{id}/releases` | The tag set, and releases with a tag |
+| `GET /v1/search?q=` | Releases, artists, tags and lists in the catalog |
+| `GET /v1/new-music` | Releases from `new-music-agg`, newest first, with their source, link, publish date and special label. Filters: source, special label, type, date |
+
+### User data
+
+| Endpoint | Purpose |
+| --- | --- |
+| `PUT`, `DELETE /v1/releases/{id}/review` | Your review. A second `PUT` replaces it |
+| `GET /v1/releases/{id}/reviews` | Reviews of a release |
+| `GET /v1/users/{id}`, `GET /v1/users/{id}/reviews` | A profile and its reviews |
+| `GET /v1/users/{id}/charts?year=` | A user's releases ranked by score, for a year |
+| `/v1/lists`, `/v1/lists/{id}` | Create, read, update and delete lists |
+| `/v1/lists/{id}/items` | Add, remove and reorder releases in a list |
+| `GET /v1/users/{id}/lists` | A user's lists |
+
+### Admin
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /v1/admin/pending` | Unmatched releases and releases without a cover. Filters: kind, source, status, date |
+| `GET /v1/admin/pending/{id}` | Original text, source, link, retry history, and fresh candidates from `MatchRelease` |
+| `POST /v1/admin/pending/{id}/resolve` | Links the item to a MusicBrainz release and edition. For a migrated album, also attaches its score, review, tags and lists |
+| `POST /v1/admin/pending/{id}/retry` | Retries now |
+| `POST /v1/admin/pending/{id}/dismiss` | Removes junk from the queue |
+| `GET /v1/admin/metadata/search?q=` | Searches `music-metadata`, to find MusicBrainz IDs |
+| `POST /v1/admin/releases` | Adds a release by MusicBrainz ID |
+| `GET /v1/admin/releases/{id}/metadata-diff` | Fetches the release from `music-metadata` now and compares it, field by field, with what is stored |
+| `POST /v1/admin/releases/{id}/metadata-diff/apply` | Applies the update, or chosen fields of it |
+| `PATCH /v1/admin/releases/{id}` | Edits fields by hand |
+| `POST /v1/admin/releases/{id}/rematch` | Fixes a wrong match by moving its mentions, reviews and list entries to the right release |
+| `POST`, `DELETE /v1/admin/releases/{id}/tags` | Adds or removes a tag |
+| `PATCH`, `DELETE /v1/admin/tags/{id}`, `POST /v1/admin/tags/{id}/merge` | Renames, deletes or merges tags |
+| `POST /v1/admin/releases/{id}/covers` | Adds a cover, either from a presigned S3 upload or from a URL that `music-central` fetches into S3 |
+| `PUT /v1/admin/releases/{id}/covers/{cover_id}/shown` | Sets the flag for the shown cover |
+| `DELETE /v1/admin/releases/{id}/covers/{cover_id}` | Removes a cover |
+| `GET`, `POST /v1/admin/users`, `PATCH /v1/admin/users/{id}` | Lists, creates and edits users, including password resets and disabling |
+| `DELETE /v1/admin/reviews/{id}` | Removes a review |
+| `GET /v1/admin/ingest` | Kafka lag, counts per source and the number pending |
+
+The admin interface is not designed yet. The API only has to make it possible.
+

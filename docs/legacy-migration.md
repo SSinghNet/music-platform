@@ -29,7 +29,7 @@ From `models/models.js` in the old repo (Sequelize, MySQL in production). Each t
 - Album name, artist names and release date are used to find the release with `MatchRelease`, with the release date as `reference_date`.
 - Score and review become the owner's review of the release.
 - Lists become the owner's lists.
-- Tags become the owner's tags in the shared tag set, with the owner as their source.
+- Tags join the shared tag set as hand-added tags.
 - Album and artist images are not needed.
 - An album that does not match stays pending, is retried, and is then escalated to an admin, so its score and review are not lost.
 
