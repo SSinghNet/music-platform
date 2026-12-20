@@ -11,6 +11,9 @@ Notes for building `music-central`. Nothing here is built yet.
 - Resolves every incoming item through `music-metadata`, then replaces its own data with the result. Incoming text is kept only while an item is pending, never as the record of a matched release.
 - Because every item is resolved to the same MusicBrainz release, the same release from several sources needs no separate duplicate handling.
 - Images come from what `music-metadata` returns, such as cover art URLs. Images in the old site's S3 bucket are not used.
+- Cover images are copied into `music-central`'s own S3, not linked to the Cover Art Archive. Its URLs redirect to archive.org and took a median of 2 seconds in a test of 150 releases on 2026-12-20, up to about 8.
+- A cover URL returning 404 means no cover has been uploaded yet. It happened for 4 of the 150, all released in 2025 or 2026. Try again later. Retry a 429 after a pause.
+- A release without a cover is flagged so an admin can find it. An admin can add a cover by hand.
 - Only one user exists in practice, but the data model supports any number of users.
 - Tags are one shared set. Tags with the same name share one entry. Each tag on a release records its source: a user, or MusicBrainz.
 - Releases, artists and tags are shared catalog data. Scores, reviews and lists belong to a user and point at catalog releases.
@@ -30,4 +33,5 @@ Notes for building `music-central`. Nothing here is built yet.
 - What the REST API looks like.
 - Auth for writes.
 - The exact number of retries and the time between them.
-- How the admin sees and resolves escalated items, and how a user becomes an admin.
+- How the admin sees and resolves escalated items and releases without a cover, and how a user becomes an admin.
+- How long to keep retrying a missing cover, and whether a cover an admin added is ever replaced.
