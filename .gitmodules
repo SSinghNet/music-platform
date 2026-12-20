@@ -1,0 +1,8 @@
+[submodule "new-music-agg"]
+	path = new-music-agg
+	url = https://github.com/SSinghNet/new-music-agg
+	branch = main
+[submodule "music-metadata"]
+	path = music-metadata
+	url = https://github.com/SSinghNet/music-metadata
+	branch = main
