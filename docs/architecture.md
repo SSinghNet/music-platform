@@ -16,7 +16,7 @@ How the music services fit together. Parts marked planned do not exist yet. See 
 ## Flow
 
 ```
-daily cron ── POST /scrape?pages=N ──> new-music-agg ── releases ──────┐
+daily cron (planned) ── POST /scrape?pages=N ──> new-music-agg ── releases ──────┐
                                                                        v
 music-ssingh-migration ── legacy-albums ──────────────────> Kafka ──> music-central ──> Postgres
   (reads old MySQL once)                                               │   │
@@ -30,9 +30,8 @@ web app, mobile app ── REST ──> music-central
 
 - `music-metadata` stores nothing. `music-central` owns all persisted data.
 - `music-central` assigns its own IDs. MusicBrainz IDs are external references.
-- Data about a release or artist comes from `music-metadata`. Scraped or migrated text is only used to find the right release.
-- Kafka carries references, never image bytes. Images travel as URLs.
-- Hosting is not decided.
+- Data about a release or artist comes from `music-metadata`. Scraped and migrated titles and artist names are only used to find the right release.
+- Kafka messages carry no images.
 
 ## Kafka topics
 

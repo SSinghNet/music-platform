@@ -6,10 +6,10 @@ Notes for building `music-central`. Nothing here is built yet.
 
 - Written in Go, so it can use the generated client from `music-contracts`.
 - Owns the database (Postgres) and images (S3), and serves the REST API for the web and mobile apps.
-- Has its own IDs for releases, artists and tags. MusicBrainz release, edition and artist IDs are stored as references.
+- Has its own IDs for releases, artists and tags. MusicBrainz release group, edition, recording and artist IDs are stored as references.
 - Consumes the `releases` and `legacy-albums` topics.
-- Resolves every incoming item through `music-metadata`, then replaces its own data with the result. Incoming text is kept only while an item is pending, never as the record of a matched release.
-- Because every item is resolved to the same MusicBrainz release, the same release from several sources needs no separate duplicate handling.
+- Resolves every incoming item through `music-metadata`. Catalog data comes from `music-metadata`, never from the incoming title or artist text, which is kept only while an item is pending.
+- Items that resolve to the same MusicBrainz release become one release, so the same release from several sources needs no separate duplicate handling.
 - Images come from what `music-metadata` returns, such as cover art URLs. Images in the old site's S3 bucket are not used.
 - Cover images are copied into `music-central`'s own S3, not linked to the Cover Art Archive. Its URLs redirect to archive.org and took a median of 2 seconds in a test of 150 releases on 2026-12-20, up to about 8.
 - A cover URL returning 404 means no cover has been uploaded yet. It happened for 4 of the 150, all released in 2025 or 2026. Try again later, about 3 times, 5 minutes apart. Retry a 429 after a pause.
@@ -27,7 +27,7 @@ Notes for building `music-central`. Nothing here is built yet.
 - `music-central` knows nothing about the scraper. It only consumes its events, and cannot start a scrape.
 - The source, link, publish date and special label (such as Pitchfork's Best New Album) are kept only for releases from `new-music-agg`, and shown only on the new music page.
 - Every image served comes from `music-central`'s own S3. An image given by URL is fetched and uploaded to S3 first.
-- An item that `music-metadata` cannot match yet is stored as pending with its original text, hidden from the API, and retried about 3 times, 5 minutes apart. If it still does not match, it is escalated to an admin, who resolves it by hand, for example by choosing the MusicBrainz release. A migrated album's score and review are attached to the release once it resolves.
+- An item that `music-metadata` cannot match yet is stored as pending with its original text, hidden from the API, and retried about 3 times, 5 minutes apart. If it still does not match, it is escalated to an admin, who resolves it by hand, for example by choosing the MusicBrainz release. A migrated album's score, review and tags are attached to the release once it resolves.
 
 ## Using music-metadata
 
@@ -37,6 +37,13 @@ Notes for building `music-central`. Nothing here is built yet.
 - MusicBrainz allows about one request per second, so ingestion must be slow and patient. Set deadlines of about 30 seconds.
 - Measured on 2026-12-20, about 88 to 92% of scraped releases matched, with no wrong matches found.
 - MusicBrainz genres and ratings are CC BY-NC-SA, so non-commercial use only, with credit. Wikipedia text needs attribution through `source_url`.
+
+## Needed from music-metadata
+
+Not built yet. Add these to `music-metadata` and `music-contracts` before `music-central` needs them.
+
+- A lookup for one track by recording ID, returning its title, artists and length. A track match now returns only the album and the recording ID.
+- A cover for an edition. `cover_art_url` is per release group, so a deluxe edition would get the original's cover. Use the edition's own Cover Art Archive cover when it has one, and fall back to the release group's.
 
 ## REST API
 
@@ -87,9 +94,9 @@ There is no registration. The admin creates accounts and resets passwords. There
 
 | Endpoint | Purpose |
 | --- | --- |
-| `GET /v1/admin/pending` | Unmatched releases and releases without a cover. Filters: kind, source, status, date |
+| `GET /v1/admin/pending` | Unmatched releases, releases without a cover, and migrated albums with review text but no score. Filters: kind, source, status, date |
 | `GET /v1/admin/pending/{id}` | Original text, source, link, retry history, and fresh candidates from `MatchRelease` |
-| `POST /v1/admin/pending/{id}/resolve` | Links the item to a MusicBrainz release and edition. For a migrated album, also attaches its score, review, tags and lists |
+| `POST /v1/admin/pending/{id}/resolve` | Links the item to a MusicBrainz release and edition. For a migrated album, also attaches its score, review and tags |
 | `POST /v1/admin/pending/{id}/retry` | Retries now |
 | `POST /v1/admin/pending/{id}/dismiss` | Removes junk from the queue |
 | `GET /v1/admin/metadata/search?q=` | Searches `music-metadata`, to find MusicBrainz IDs |
