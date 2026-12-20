@@ -12,7 +12,7 @@ Run once, after `music-central` and `music-metadata` are in production.
 
 ## Source schema
 
-From `models/models.js` in the old repo (Sequelize, MySQL in production). By Sequelize's defaults, each model table also has `id`, `createdAt` and `updatedAt`, and the link tables have `createdAt` and `updatedAt`. Check this against the real database before the import, since the artist order depends on it.
+From `models/models.js` in the old repo (Sequelize, MySQL in production). Each model table also has `id`, `createdAt` and `updatedAt`, and the link tables have `createdAt` and `updatedAt`. The owner confirmed `Album_Artists.createdAt` exists in the real database on 2026-12-20.
 
 | Table | Columns | Notes |
 | --- | --- | --- |
