@@ -87,7 +87,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 12. Fix the backend audit findings
 
-- Status: in progress, on the `audit-fixes` branches
+- Status: done, 2026-12-27, in `music-contracts` v0.8.0
 - Repos: all
 - What: keep imports going after an outage, let admin lookups go before imports, report scrape results per site, add the release state and username calls the web app needs, update old libraries, and check for updates weekly.
 - Done when: the branches are merged, `music-contracts` is tagged v0.8.0, and `music-central` uses that tag.
