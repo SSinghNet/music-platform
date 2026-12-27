@@ -1,6 +1,6 @@
 # music-central
 
-Design notes for `music-central`. Everything here is built except images (covers, profile pictures and uploads) and listening history.
+Design notes for `music-central`. Everything here is built except images (covers, profile pictures and uploads).
 
 ## Decided
 
@@ -95,6 +95,11 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `GET /v1/releases/{id}/reviews` | Reviews of a release |
 | `GET /v1/users/{id}`, `GET /v1/users/{id}/reviews` | A profile and its reviews |
 | `GET /v1/users/{id}/charts?year=&kind=` | A user's albums, or tracks and singles, from one release year, ranked by score. `kind` is `CHART_KIND_ALBUM`, the default, or `CHART_KIND_TRACK` |
+| `PUT`, `DELETE /v1/releases/{id}/listened`, `GET /v1/me/listened` | Marks a release as listened to, and lists your marks |
+| `GET`, `DELETE /v1/me/spotify` | Whether Spotify is linked, and unlinking it |
+| `POST /v1/me/spotify/link`, `POST /v1/me/spotify/link/complete` | Links Spotify |
+| `GET /v1/me/spotify/plays` | What you are playing now and played recently |
+| `POST /v1/me/spotify/releases` | Adds an album or track you picked from your plays to the catalog |
 | `/v1/lists`, `/v1/lists/{id}` | Create, read, update and delete lists |
 | `/v1/lists/{id}/items` | Add, remove and reorder releases in a list |
 | `GET /v1/users/{id}/lists` | A user's lists |
@@ -126,26 +131,28 @@ There is no registration. The admin creates accounts and resets passwords. There
 
 The admin interface is not designed yet. The API only has to make it possible.
 
-## Spotify listening (planned)
+## Spotify listening
 
-A user links Spotify to their account and sees what they are playing now and what they played recently, so it is easy to find something to review. None of this is in the API yet.
+A user links Spotify to their account and sees what they are playing now and their last 50 plays, so it is easy to find something to review or mark as listened to.
 
-Decided on 2026-12-27:
-
-- Play history is not stored. It is fetched from Spotify when the user looks at it.
-- Seeing something there does not mean it was listened to, because history is not always accurate. An album counts as listened to only when the user marks it.
-- It is private. A user can choose to share it.
+- Plays are fetched when the user looks, and never stored. See ADR 5 in `music-central`.
+- Seeing something there does not mean it was listened to. An album or track counts as listened to only when the user marks it. Marks are private.
+- Picking an album or track looks it up in MusicBrainz and adds it to the catalog.
 - Last.fm and importing old history are left out.
 
-Checked on 2026-12-27:
+For the web and mobile apps:
 
-- Spotify's [recently played endpoint](https://developer.spotify.com/documentation/web-api/reference/get-recently-played) returns at most 50 items per request, so only recent plays can be shown.
-- Spotify's [development mode](https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide) needs the app owner to have Premium.
-- Spotify's [developer terms](https://developer.spotify.com/terms), updated 2026-12-08, treat a user's listening data as Spotify content. They forbid storing it indefinitely (IV.3.1.1), allow showing it back to that user (V.4), limit passing it to third parties (IV.2.5), and require deleting it within 5 days of disconnecting (V.8).
-- Spotify's [developer policy](https://developer.spotify.com/policy), effective 2027-01-07, forbids analysing it, including building user profiles or listening metrics (III.13). It requires crediting Spotify and linking back to it (II.4).
-- Last.fm's [API terms](https://www.last.fm/api/tos) require an active Pro account and allow only temporary storage.
+- `StartSpotifyLink` returns the address to send the user to. Spotify then opens the redirect address, a page of the web app, with `code` and `state`. That page sends both to `CompleteSpotifyLink` while the user is signed in.
+- Spotify's [design guidelines](https://developer.spotify.com/documentation/design) require the Spotify logo next to its content, links back to Spotify, uncropped covers, and at most 20 items in a set.
+- Users have to link again about every 6 months.
 
-Unclear in Spotify's terms:
+Limits of the Spotify app, which is on the Personal tier:
+
+- Only the owner and up to 5 people added in Spotify's dashboard can use it, and only non-commercially. The owner needs Premium.
+- The quota is small and shared by all of the owner's Spotify apps.
+
+Unclear in Spotify's [developer terms](https://developer.spotify.com/terms), so not built:
 
 - Whether a user may share their plays with visitors. The terms mention only showing them to that user.
-- Whether an album title from Spotify may be looked up in MusicBrainz when the user picks it to review or mark.
+
+The terms also limit passing Spotify content to third parties (IV.2.5). Looking up a picked title in MusicBrainz sends it the title and artist names, and the terms do not clearly allow or forbid that.

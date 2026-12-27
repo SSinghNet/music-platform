@@ -61,11 +61,9 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 8. Show what a user is playing on Spotify
 
-- Status: ready, except sharing with visitors, which is unclear in Spotify's terms
+- Status: done, 2026-12-27, in `music-contracts` v0.6.0. Checked with a real Spotify account. Sharing plays with visitors is left out, because Spotify's terms are unclear on it.
 - Repos: `music-contracts`, `music-central`
 - What: link and unlink Spotify, show what is playing now and recent plays without storing them, and let the user mark a release as listened to. See `docs/music-central.md`.
-- Needs: a Spotify developer app, created by the owner, whose account must have Premium.
-- Done when: linking, showing plays, marking a release as listened to and unlinking work with a real Spotify account, no plays are stored, and tests pass.
 
 ## 9. Match editions of albums with the same title
 

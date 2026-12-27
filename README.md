@@ -29,6 +29,8 @@ curl 'localhost:8082/v1/new-music'
 
 Releases go to the `releases` topic and job status to `scrape-jobs`. Metadata is served over HTTP on 8081 and gRPC on 9090. `music-central` turns the releases into catalog entries, a few a minute because of MusicBrainz limits, and serves them over HTTP on 8082 and gRPC on 9091. The admin account is created only if it does not exist yet.
 
+To show Spotify plays, put `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and `SPOTIFY_REDIRECT_URI` in a `.env` file next to `docker-compose.yml`. Git ignores it.
+
 Set `LEGACY_REVIEWER` to the username that owns the reviews from the old site before importing them. The passwords and secrets in `docker-compose.yml` are for local use only.
 
 To run a service outside Docker, start only Kafka. It listens on `localhost:9092` for the host and `kafka:19092` for other containers.
