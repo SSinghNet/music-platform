@@ -1,6 +1,6 @@
 # music-central
 
-Design notes for `music-central`. Everything here is built except images (covers, profile pictures and uploads).
+Design notes for `music-central`. Everything here is built.
 
 ## Decided
 
@@ -14,6 +14,9 @@ Design notes for `music-central`. Everything here is built except images (covers
 - Cover images are copied into `music-central`'s own S3, not linked to the Cover Art Archive. Its URLs redirect to archive.org and took a median of 2 seconds in a test of 150 releases on 2026-12-20, up to about 8.
 - A cover URL returning 404 means no cover has been uploaded yet. It happened for 4 of the 150, all released in 2025 or 2026. Try again later, about 3 times, 5 minutes apart. Retry a 429 after a pause.
 - A release can have several covers, for example one from the Cover Art Archive and one an admin added. The one shown is marked by a flag on its row.
+- One copy of each image is stored, at most 1200 pixels on its longest side. See ADR 6 in `music-central`.
+- An outage does not count as one of the retries for a cover.
+- Artist photos come from Wikimedia Commons, through `music-metadata`, with the author and license. Apps must show that credit with the photo on the artist's page, and link other uses of the photo to it.
 - A release with no cover after the retries is flagged so an admin can find it. An admin can add a cover by hand.
 - Only one user exists in practice, but the data model supports any number of users.
 - Each user authenticates with their own JWT, issued by `music-central`. Admin rights belong to a special admin account, such as a service account. All other users are regular users.
