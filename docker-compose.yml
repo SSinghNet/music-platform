@@ -3,6 +3,7 @@ name: music-platform
 services:
   kafka:
     image: apache/kafka:4.1.0
+    restart: on-failure
     ports:
       - "127.0.0.1:9092:9092"
     environment:
@@ -29,6 +30,7 @@ services:
 
   scraper:
     build: ./new-music-agg
+    restart: on-failure
     ports:
       - "127.0.0.1:8080:8080"
     environment:
@@ -40,6 +42,7 @@ services:
 
   metadata:
     build: ./music-metadata
+    restart: on-failure
     ports:
       - "127.0.0.1:8081:8081"
       - "127.0.0.1:9090:9090"
@@ -47,6 +50,7 @@ services:
 
   postgres:
     image: postgres:18-alpine
+    restart: on-failure
     ports:
       - "127.0.0.1:5432:5432"
     environment:
@@ -63,6 +67,7 @@ services:
 
   s3:
     image: versity/versitygw:v1.12.0
+    restart: on-failure
     ports:
       - "127.0.0.1:7070:7070"
     environment:
@@ -81,6 +86,7 @@ services:
 
   central:
     build: ./music-central
+    restart: on-failure
     ports:
       - "127.0.0.1:8082:8082"
       - "127.0.0.1:9091:9091"
