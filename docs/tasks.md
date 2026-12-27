@@ -74,7 +74,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 10. Tag the artist photo contract
 
-- Status: waiting for the `artist-image-credit` branch of `music-contracts` to be merged
+- Status: done, 2026-12-27
 - Repos: `music-contracts`, `music-metadata`, `music-central`
 - What: tag `music-contracts` v0.7.0, and use it in `music-metadata` and `music-central` in place of the untagged commit they use now.
 - Done when: both services build and pass their tests with v0.7.0.

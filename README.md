@@ -29,7 +29,7 @@ curl 'localhost:8082/v1/new-music'
 
 Releases go to the `releases` topic and job status to `scrape-jobs`. Metadata is served over HTTP on 8081 and gRPC on 9090. `music-central` turns the releases into catalog entries, a few a minute because of MusicBrainz limits, and serves them over HTTP on 8082 and gRPC on 9091. The admin account is created only if it does not exist yet.
 
-Covers, artist photos and profile pictures are copied to a local S3 server on 7070. To open the site from another device, set `IMAGES_URL` and `S3_UPLOAD_ENDPOINT` to addresses that device can reach.
+Covers, artist photos and profile pictures are copied to a local S3 server on 7070. The ports are open only to this computer. To use the API from another device, also change the port bindings in `docker-compose.yml`, and set `IMAGES_URL` and `S3_UPLOAD_ENDPOINT` to addresses that device can reach.
 
 To show Spotify plays, put `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and `SPOTIFY_REDIRECT_URI` in a `.env` file next to `docker-compose.yml`. Git ignores it.
 
