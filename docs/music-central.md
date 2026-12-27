@@ -24,7 +24,7 @@ Notes for building `music-central`. Nothing here is built yet.
 - Tracks are releases too. Any release can be reviewed.
 - A user has at most one review per release, with a score from 0 to 100 and text. The score is required. The text is Markdown.
 - A profile has a username, a display name, a profile picture and a bio. Users log in with the username.
-- Charts always use the year a release came out, not the year it was reviewed.
+- Charts always use the year a release came out, not the year it was reviewed. A reissue counts in its own edition's year, not the original's.
 - Catalog data is fetched from `music-metadata` when an item is resolved. After that it changes only when the admin checks a release and applies an update, or edits it by hand. There is no scheduled refresh. An applied update overwrites hand edits.
 - `music-central` knows nothing about the scraper. It only consumes its events, and cannot start a scrape.
 - The source, link, publish date and special label (such as Pitchfork's Best New Album) are kept only for releases from `new-music-agg`, and shown only on the new music page.

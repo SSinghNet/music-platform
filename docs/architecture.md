@@ -9,7 +9,7 @@ How the music services fit together. Parts marked planned do not exist yet. See 
 | `new-music-agg` | Built | Scrapes Bandcamp, NPR, Pitchfork, Stereogum, The Needle Drop and XXL. Publishes releases to Kafka |
 | `music-metadata` | Built | Stateless lookup over MusicBrainz, ListenBrainz, Wikipedia and Cover Art Archive. gRPC and HTTP |
 | `music-contracts` | Built | Protobuf contracts and generated Go code |
-| `music-central` | Planned | Consumes Kafka, resolves everything through `music-metadata`, owns the database and serves the REST API |
+| `music-central` | Repo created, not built | Consumes Kafka, resolves everything through `music-metadata`, owns the database and serves the REST API |
 | `music-ssingh-migration` | Planned | One-time import of the retired music.ssingh.net MySQL data into Kafka |
 | Web and mobile apps | Planned | Clients of the `music-central` REST API |
 

@@ -35,7 +35,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 ## 5. Build music-central
 
 - Status: ready
-- Repos: new `music-central` repo and submodule. Creating the GitHub repo needs the owner's approval, including whether it is public.
+- Repos: `music-central`, created on 2026-12-27
 - Parts, each a separate piece of work:
   1. Service skeleton, Postgres in `docker-compose.yml`, schema and migrations
   2. Kafka consumers for `releases` and `legacy-albums`, resolution through `music-metadata`, pending items with 3 retries 5 minutes apart, then escalation
