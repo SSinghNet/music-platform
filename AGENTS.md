@@ -6,7 +6,7 @@ Parent repo for the music services. Each service is a git submodule with its own
 
 Planned work is listed in `docs/tasks.md`. When the owner says "do work" or asks what tasks there are, use the `do-work` skill in `.agents/skills/do-work/SKILL.md`. It lists the tasks and implements only what the owner approves.
 
-Before working inside `new-music-agg/`, `music-metadata/`, `music-central/` or `music-contracts/`, read that folder's `AGENTS.md`.
+Before working inside `new-music-agg/`, `music-metadata/`, `music-central/`, `music-ssingh-migration/` or `music-contracts/`, read that folder's `AGENTS.md`.
 
 ## Submodules
 

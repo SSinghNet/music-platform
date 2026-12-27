@@ -7,6 +7,7 @@ Parent repo for the music services. Each service is its own repo, included here 
 | [new-music-agg](https://github.com/SSinghNet/new-music-agg) | Scrapes new releases and publishes them to Kafka |
 | [music-metadata](https://github.com/SSinghNet/music-metadata) | Looks up artists and releases over gRPC and HTTP |
 | [music-central](https://github.com/SSinghNet/music-central) | Owns the catalog, reviews and lists, and serves the REST API |
+| [music-ssingh-migration](https://github.com/SSinghNet/music-ssingh-migration) | One-time import of the old site's albums into Kafka. Run by hand, not part of Docker Compose |
 | [music-contracts](https://github.com/SSinghNet/music-contracts) | gRPC contracts and generated Go code. Not a running service |
 
 ## Clone

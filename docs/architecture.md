@@ -10,7 +10,7 @@ How the music services fit together. Parts marked planned do not exist yet. See 
 | `music-metadata` | Built | Stateless lookup over MusicBrainz, ListenBrainz, Wikipedia and Cover Art Archive. gRPC and HTTP |
 | `music-contracts` | Built | Protobuf contracts and generated Go code |
 | `music-central` | Built, except images | Consumes Kafka, resolves everything through `music-metadata`, owns the database and serves the REST API |
-| `music-ssingh-migration` | Built, not on GitHub yet | One-time import of the retired music.ssingh.net MySQL data into Kafka |
+| `music-ssingh-migration` | Built, not run on the real data yet | One-time import of the retired music.ssingh.net MySQL data into Kafka |
 | Web and mobile apps | Planned | Clients of the `music-central` REST API |
 
 ## Flow

@@ -47,7 +47,8 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 6. Build music-ssingh-migration
 
-- Status: built and tested on 2026-12-27, but not on GitHub yet. Creating the `music-ssingh-migration` repo needs the owner's approval.
+- Status: built and tested on 2026-12-27. Waiting on a run against a copy of the old data
+- Repos: `music-ssingh-migration`
 - Checked with made-up albums, from a real MySQL server through Kafka into `music-central`. Not yet run on a copy of the old data.
 - Before running it on real data, check for albums whose `releaseDate` is the day they were added. The old admin form filled in today's date by default, and a wrong date can mislead matching.
 - What: read the old MySQL database and publish one `legacy-albums` message per album, as described in `docs/legacy-migration.md`.

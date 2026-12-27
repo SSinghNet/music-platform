@@ -14,3 +14,7 @@
 	path = music-central
 	url = https://github.com/SSinghNet/music-central
 	branch = main
+[submodule "music-ssingh-migration"]
+	path = music-ssingh-migration
+	url = https://github.com/SSinghNet/music-ssingh-migration
+	branch = main
