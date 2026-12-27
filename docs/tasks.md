@@ -34,15 +34,15 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 5. Build music-central
 
-- Status: parts 1, 2, 5 and 6 done on 2026-12-27. Part 3, and the image endpoints in parts 4 and 6, are ready
+- Status: done, 2026-12-27
 - Repos: `music-central`, created on 2026-12-27
 - Parts, each a separate piece of work:
   1. Done. Service skeleton, Postgres in `docker-compose.yml`, schema and migrations
   2. Done. Kafka consumers for `releases` and `legacy-albums`, resolution through `music-metadata`, pending items with 3 retries 5 minutes apart, then escalation
-  3. Covers copied into S3, with retries and the shown-cover flag
-  4. Done, except profile pictures, which need part 3. Accounts, JWT login and the admin account
+  3. Done. Covers and artist photos copied into S3, with retries and the shown-cover flag
+  4. Done. Accounts, profile pictures, JWT login and the admin account
   5. Done. Public catalog, reviews, lists, charts and the new music page
-  6. Done, except covers, which need part 3. Admin endpoints
+  6. Done. Admin endpoints, including covers
 - Done when: each part runs locally with tests, and the docs are updated with anything decided while building.
 
 ## 6. Build music-ssingh-migration
@@ -72,3 +72,15 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Repos: `music-metadata`
 - What: "Weezer (Deluxe Edition)", dated March 2004, matched the 2001 album instead of the 1994 one. When several releases tie, the matcher picks the closest date before it checks which of them has the named edition. Prefer a tied release that has it.
 - Done when: a tie is settled by the edition when only one release has it, tests pass, and ADR 4 or 5 in `music-metadata` is updated.
+
+## 10. Tag the artist photo contract
+
+- Status: done, 2026-12-27
+- Repos: `music-contracts`, `music-metadata`, `music-central`
+- What: tag `music-contracts` v0.7.0, and use it in `music-metadata` and `music-central` in place of the untagged commit they use now.
+- Done when: both services build and pass their tests with v0.7.0.
+
+## 11. Choose image storage
+
+- Status: blocked until hosting is chosen
+- What: pick an S3-compatible provider, create the bucket and set the image variables listed in the `music-central` README.

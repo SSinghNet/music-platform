@@ -61,6 +61,24 @@ services:
       timeout: 5s
       retries: 20
 
+  s3:
+    image: versity/versitygw:v1.12.0
+    ports:
+      - "127.0.0.1:7070:7070"
+    environment:
+      ROOT_ACCESS_KEY: music
+      ROOT_SECRET_KEY: music-secret
+      VGW_BACKEND: posix
+      VGW_BACKEND_ARG: /data
+      VGW_HEALTH: /health
+    volumes:
+      - s3-data:/data
+    healthcheck:
+      test: wget -q -O /dev/null http://127.0.0.1:7070/health
+      interval: 2s
+      timeout: 5s
+      retries: 20
+
   central:
     build: ./music-central
     ports:
@@ -77,8 +95,17 @@ services:
       SPOTIFY_CLIENT_SECRET: ${SPOTIFY_CLIENT_SECRET:-}
       SPOTIFY_REDIRECT_URI: ${SPOTIFY_REDIRECT_URI:-http://127.0.0.1:8000/callback}
       KAFKA_BROKERS: kafka:19092
+      S3_BUCKET: music
+      S3_ENDPOINT: http://s3:7070
+      S3_UPLOAD_ENDPOINT: ${S3_UPLOAD_ENDPOINT:-http://localhost:7070}
+      S3_ACCESS_KEY_ID: music
+      S3_SECRET_ACCESS_KEY: music-secret
+      S3_SET_UP_BUCKET: "true"
+      IMAGES_URL: ${IMAGES_URL:-http://localhost:7070/music}
     depends_on:
       postgres:
+        condition: service_healthy
+      s3:
         condition: service_healthy
       kafka:
         condition: service_healthy
@@ -89,3 +116,4 @@ services:
 volumes:
   kafka-data:
   postgres-data:
+  s3-data:
