@@ -67,7 +67,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 9. Match editions of albums with the same title
 
-- Status: ready
+- Status: done, 2026-12-27
 - Repos: `music-metadata`
 - What: "Weezer (Deluxe Edition)", dated March 2004, matched the 2001 album instead of the 1994 one. When several releases tie, the matcher picks the closest date before it checks which of them has the named edition. Prefer a tied release that has it.
 - Done when: a tie is settled by the edition when only one release has it, tests pass, and ADR 4 or 5 in `music-metadata` is updated.
