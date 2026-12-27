@@ -22,7 +22,9 @@ Notes for building `music-central`. Nothing here is built yet.
 - Each edition is its own release. A deluxe edition and the original are separate releases with separate reviews.
 - When a scraped title names an edition MusicBrainz does not have, so `edition_note` is set and `edition_id` is empty, the item is treated as the original release.
 - Tracks are releases too. Any release can be reviewed.
-- A user has at most one review per release, with a score from 0 to 100 and text.
+- A user has at most one review per release, with a score from 0 to 100 and text. The score is required. The text is Markdown.
+- A profile has a username, a display name, a profile picture and a bio. Users log in with the username.
+- Charts always use the year a release came out, not the year it was reviewed.
 - Catalog data is fetched from `music-metadata` when an item is resolved. After that it changes only when the admin checks a release and applies an update, or edits it by hand. There is no scheduled refresh. An applied update overwrites hand edits.
 - `music-central` knows nothing about the scraper. It only consumes its events, and cannot start a scrape.
 - The source, link, publish date and special label (such as Pitchfork's Best New Album) are kept only for releases from `new-music-agg`, and shown only on the new music page.
@@ -41,7 +43,7 @@ Notes for building `music-central`. Nothing here is built yet.
 
 ## REST API
 
-A draft. JSON under `/v1`. Defined in proto in `music-contracts` and served with grpc-gateway, like `music-metadata`, so the web and mobile apps get an OpenAPI description to generate clients from.
+JSON under `/v1`. Defined in `music.central.v1` in `music-contracts`, to be served with grpc-gateway, like `music-metadata`. The web and mobile apps can generate clients from `gen/openapi/music-central.swagger.json` there.
 
 - Auth: `Authorization: Bearer <JWT>`, with a short-lived access token and a refresh token.
 - Reads of the catalog, reviews, profiles and lists are public. Writes need a token. Everything under `/v1/admin` needs the admin account.
@@ -58,6 +60,8 @@ A draft. JSON under `/v1`. Defined in proto in `music-contracts` and served with
 | `POST /v1/auth/logout` | Revokes the refresh token |
 | `GET`, `PATCH /v1/me` | Your profile |
 | `POST /v1/me/password` | Changes your password |
+| `PUT`, `DELETE /v1/me/picture` | Sets your profile picture from an upload, or removes it |
+| `POST /v1/uploads` | Returns a presigned S3 URL to upload an image to, for a profile picture or a cover |
 
 There is no registration. The admin creates accounts and resets passwords. There is no email.
 
@@ -79,7 +83,7 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `PUT`, `DELETE /v1/releases/{id}/review` | Your review. A second `PUT` replaces it |
 | `GET /v1/releases/{id}/reviews` | Reviews of a release |
 | `GET /v1/users/{id}`, `GET /v1/users/{id}/reviews` | A profile and its reviews |
-| `GET /v1/users/{id}/charts?year=` | A user's releases ranked by score, for a year |
+| `GET /v1/users/{id}/charts?year=` | A user's releases from one release year, ranked by score |
 | `/v1/lists`, `/v1/lists/{id}` | Create, read, update and delete lists |
 | `/v1/lists/{id}/items` | Add, remove and reorder releases in a list |
 | `GET /v1/users/{id}/lists` | A user's lists |
@@ -90,7 +94,7 @@ There is no registration. The admin creates accounts and resets passwords. There
 | --- | --- |
 | `GET /v1/admin/pending` | Unmatched releases, releases without a cover, and migrated albums with review text but no score. Filters: kind, source, status, date |
 | `GET /v1/admin/pending/{id}` | Original text, source, link, retry history, and fresh candidates from `MatchRelease` |
-| `POST /v1/admin/pending/{id}/resolve` | Links the item to a MusicBrainz release and edition. For a migrated album, also attaches its score, review and tags |
+| `POST /v1/admin/pending/{id}/resolve` | Links the item to a MusicBrainz release and edition. For a migrated album, also attaches its score, review and tags. An album with a review but no score needs a score here |
 | `POST /v1/admin/pending/{id}/retry` | Retries now |
 | `POST /v1/admin/pending/{id}/dismiss` | Removes junk from the queue |
 | `GET /v1/admin/metadata/search?q=` | Searches `music-metadata`, to find MusicBrainz IDs |
@@ -99,8 +103,9 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `POST /v1/admin/releases/{id}/metadata-diff/apply` | Applies the update, or chosen fields of it |
 | `PATCH /v1/admin/releases/{id}` | Edits fields by hand |
 | `POST /v1/admin/releases/{id}/rematch` | Fixes a wrong match by moving its mentions, reviews and list entries to the right release |
-| `POST`, `DELETE /v1/admin/releases/{id}/tags` | Adds or removes a tag |
+| `POST /v1/admin/releases/{id}/tags`, `DELETE /v1/admin/releases/{id}/tags/{tag_id}` | Adds or removes a tag |
 | `PATCH`, `DELETE /v1/admin/tags/{id}`, `POST /v1/admin/tags/{id}/merge` | Renames, deletes or merges tags |
+| `GET /v1/admin/releases/{id}/covers` | All covers of a release |
 | `POST /v1/admin/releases/{id}/covers` | Adds a cover, either from a presigned S3 upload or from a URL that `music-central` fetches into S3 |
 | `PUT /v1/admin/releases/{id}/covers/{cover_id}/shown` | Sets the flag for the shown cover |
 | `DELETE /v1/admin/releases/{id}/covers/{cover_id}` | Removes a cover |
@@ -110,3 +115,23 @@ There is no registration. The admin creates accounts and resets passwords. There
 
 The admin interface is not designed yet. The API only has to make it possible.
 
+## Listening history (planned)
+
+Users can link Spotify and Last.fm to their account, so that what they listen to is added automatically. Old listening data can probably be imported from a file, because the APIs may not reach far enough back. None of this is in the API yet.
+
+Checked on 2026-12-27:
+
+- Spotify's [recently played endpoint](https://developer.spotify.com/documentation/web-api/reference/get-recently-played) returns at most 50 items per request, so it has to be polled often.
+- Spotify's [development mode](https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide) needs the app owner to have Premium.
+- Spotify users can [download their extended streaming history](https://support.spotify.com/us/article/understanding-your-data/), which covers the lifetime of the account, as JSON. This fits the import of old data.
+- Last.fm's [`user.getRecentTracks`](https://www.last.fm/api/show/user.getRecentTracks) can be paged and filtered by time, up to 200 items a page.
+- Last.fm's [API terms](https://www.last.fm/api/tos) require an active Pro account, allow only temporary storage, and forbid keeping a permanent copy. Storing Last.fm history permanently would need its consent.
+
+Not decided:
+
+- What "added" means: releases added to the catalog, a separate history of plays, or both.
+- Whether single plays count, or only an album played mostly through.
+- Whether a user's history is public.
+- Whether to use Last.fm, given its terms.
+
+Spotify's terms on storing data have not been read.

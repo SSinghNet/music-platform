@@ -27,14 +27,14 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 4. Define the music-central API
 
-- Status: ready
+- Status: done, 2026-12-27, in `music-contracts` v0.4.0
 - Repos: `music-contracts`
 - What: write the REST API draft in `docs/music-central.md` as proto with grpc-gateway, producing an OpenAPI description for the web and mobile apps.
 - Done when: `buf lint` passes, generated code and OpenAPI are committed, and `music-contracts` is tagged.
 
 ## 5. Build music-central
 
-- Status: waiting on task 4
+- Status: ready
 - Repos: new `music-central` repo and submodule. Creating the GitHub repo needs the owner's approval, including whether it is public.
 - Parts, each a separate piece of work:
   1. Service skeleton, Postgres in `docker-compose.yml`, schema and migrations
@@ -56,3 +56,10 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 - Status: blocked until hosting is chosen
 - What: call `POST /scrape?pages=N` on `new-music-agg` once a day.
+
+## 8. Listening history from Spotify and Last.fm
+
+- Status: blocked on the open decisions in `docs/music-central.md`, and waiting on task 5
+- Repos: `music-contracts`, `music-central`
+- What: link Spotify and Last.fm to an account, add what the user listens to automatically, and import old history from a file. Last.fm's terms forbid storing its data permanently.
+- Done when: to be written once the decisions are made.
