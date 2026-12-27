@@ -34,21 +34,22 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 5. Build music-central
 
-- Status: ready
+- Status: parts 1, 2, 5 and 6 done on 2026-12-27. Part 3, and the image endpoints in parts 4 and 6, are ready
 - Repos: `music-central`, created on 2026-12-27
 - Parts, each a separate piece of work:
-  1. Service skeleton, Postgres in `docker-compose.yml`, schema and migrations
-  2. Kafka consumers for `releases` and `legacy-albums`, resolution through `music-metadata`, pending items with 3 retries 5 minutes apart, then escalation
+  1. Done. Service skeleton, Postgres in `docker-compose.yml`, schema and migrations
+  2. Done. Kafka consumers for `releases` and `legacy-albums`, resolution through `music-metadata`, pending items with 3 retries 5 minutes apart, then escalation
   3. Covers copied into S3, with retries and the shown-cover flag
-  4. Accounts, JWT login and the admin account
-  5. Public catalog, reviews, lists, charts and the new music page
-  6. Admin endpoints
+  4. Done, except profile pictures, which need part 3. Accounts, JWT login and the admin account
+  5. Done. Public catalog, reviews, lists, charts and the new music page
+  6. Done, except covers, which need part 3. Admin endpoints
 - Done when: each part runs locally with tests, and the docs are updated with anything decided while building.
 
 ## 6. Build music-ssingh-migration
 
-- Status: waiting on task 5, part 2
-- Repos: new `music-ssingh-migration` repo. Creating it needs the owner's approval.
+- Status: built and tested on 2026-12-27, but not on GitHub yet. Creating the `music-ssingh-migration` repo needs the owner's approval.
+- Checked with made-up albums, from a real MySQL server through Kafka into `music-central`. Not yet run on a copy of the old data.
+- Before running it on real data, check for albums whose `releaseDate` is the day they were added. The old admin form filled in today's date by default, and a wrong date can mislead matching.
 - What: read the old MySQL database and publish one `legacy-albums` message per album, as described in `docs/legacy-migration.md`.
 - Done when: it runs against a copy of the old data into local Kafka and `music-central` imports it. Running it against production happens once, only after `music-central` and `music-metadata` are in production, and only when the owner says so.
 
@@ -59,7 +60,14 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 8. Listening history from Spotify and Last.fm
 
-- Status: blocked on the open decisions in `docs/music-central.md`, and waiting on task 5
+- Status: blocked on the open decisions in `docs/music-central.md`
 - Repos: `music-contracts`, `music-central`
 - What: link Spotify and Last.fm to an account, add what the user listens to automatically, and import old history from a file. Last.fm's terms forbid storing its data permanently.
 - Done when: to be written once the decisions are made.
+
+## 9. Match editions of albums with the same title
+
+- Status: ready
+- Repos: `music-metadata`
+- What: "Weezer (Deluxe Edition)", dated March 2004, matched the 2001 album instead of the 1994 one. When several releases tie, the matcher picks the closest date before it checks which of them has the named edition. Prefer a tied release that has it.
+- Done when: a tie is settled by the edition when only one release has it, tests pass, and ADR 4 or 5 in `music-metadata` is updated.

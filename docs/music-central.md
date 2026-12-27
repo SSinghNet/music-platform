@@ -1,6 +1,6 @@
-# music-central (planned)
+# music-central
 
-Notes for building `music-central`. Nothing here is built yet.
+Design notes for `music-central`. Everything here is built except images (covers, profile pictures and uploads) and listening history.
 
 ## Decided
 
@@ -31,6 +31,18 @@ Notes for building `music-central`. Nothing here is built yet.
 - Every image served comes from `music-central`'s own S3. An image given by URL is fetched and uploaded to S3 first.
 - An item that `music-metadata` cannot match yet is stored as pending with its original text, hidden from the API, and retried about 3 times, 5 minutes apart. If it still does not match, it is escalated to an admin, who resolves it by hand, for example by choosing the MusicBrainz release. A migrated album's score, review and tags are attached to the release once it resolves.
 
+## Open questions
+
+How it behaves today, until the owner decides otherwise:
+
+- Charts rank albums and tracks together.
+- If two requests use the same refresh token at once, one succeeds and the session is then revoked, because a reused token looks stolen. Web and mobile apps must refresh once at a time.
+- An access token keeps working for up to 15 minutes after logout or a password change. Disabling a user works at once.
+- Login attempts are not limited.
+- A rematch is refused if a user reviewed both releases or a list contains both. The admin can delete a review, but only the list's owner can remove a list entry.
+- An entry scraped again after its item was escalated is not tried again on its own.
+- If two old albums resolve to the same release with different reviews, the second stays pending.
+
 ## Using music-metadata
 
 - Call `MatchRelease` with the title, artists, kind and a `reference_date`. For scraped releases use `publish_date`. For migrated albums use the old release date.
@@ -43,7 +55,7 @@ Notes for building `music-central`. Nothing here is built yet.
 
 ## REST API
 
-JSON under `/v1`. Defined in `music.central.v1` in `music-contracts`, to be served with grpc-gateway, like `music-metadata`. The web and mobile apps can generate clients from `gen/openapi/music-central.swagger.json` there.
+JSON under `/v1`. Defined in `music.central.v1` in `music-contracts`, served with grpc-gateway, like `music-metadata`. The web and mobile apps can generate clients from `gen/openapi/music-central.swagger.json` there.
 
 - Auth: `Authorization: Bearer <JWT>`, with a short-lived access token and a refresh token.
 - Reads of the catalog, reviews, profiles and lists are public. Writes need a token. Everything under `/v1/admin` needs the admin account.

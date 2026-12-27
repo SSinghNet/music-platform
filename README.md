@@ -1,12 +1,12 @@
 # music-platform
 
-Parent repo for the music services. Each service is its own repo, included here as a git submodule. Shared infrastructure (Kafka) lives in `docker-compose.yml`.
+Parent repo for the music services. Each service is its own repo, included here as a git submodule. Shared infrastructure (Kafka and Postgres) lives in `docker-compose.yml`.
 
 | Service | What it does |
 | --- | --- |
 | [new-music-agg](https://github.com/SSinghNet/new-music-agg) | Scrapes new releases and publishes them to Kafka |
 | [music-metadata](https://github.com/SSinghNet/music-metadata) | Looks up artists and releases over gRPC and HTTP |
-| [music-central](https://github.com/SSinghNet/music-central) | Will own the catalog, reviews and lists. Not built yet |
+| [music-central](https://github.com/SSinghNet/music-central) | Owns the catalog, reviews and lists, and serves the REST API |
 | [music-contracts](https://github.com/SSinghNet/music-contracts) | gRPC contracts and generated Go code. Not a running service |
 
 ## Clone
@@ -20,12 +20,15 @@ If you already cloned without submodules, run `git submodule update --init`.
 ## Run
 
 ```sh
-docker compose up --build -d
+ADMIN_USERNAME=admin ADMIN_PASSWORD=choose-a-password docker compose up --build -d
 curl -X POST 'localhost:8080/scrape?pages=1'
 curl 'localhost:8081/v1/search?query=radiohead'
+curl 'localhost:8082/v1/new-music'
 ```
 
-Releases go to the `releases` topic and job status to `scrape-jobs`. Metadata is served over HTTP on 8081 and gRPC on 9090.
+Releases go to the `releases` topic and job status to `scrape-jobs`. Metadata is served over HTTP on 8081 and gRPC on 9090. `music-central` turns the releases into catalog entries, a few a minute because of MusicBrainz limits, and serves them over HTTP on 8082 and gRPC on 9091. The admin account is created only if it does not exist yet.
+
+Set `LEGACY_REVIEWER` to the username that owns the reviews from the old site before importing them. The passwords and secrets in `docker-compose.yml` are for local use only.
 
 To run a service outside Docker, start only Kafka. It listens on `localhost:9092` for the host and `kafka:19092` for other containers.
 
