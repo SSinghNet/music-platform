@@ -24,7 +24,7 @@ Design notes for `music-central`. Everything here is built except images (covers
 - Tracks are releases too. Any release can be reviewed.
 - A user has at most one review per release, with a score from 0 to 100 and text. The score is required. The text is Markdown.
 - A profile has a username, a display name, a profile picture and a bio. Users log in with the username.
-- Charts always use the year a release came out, not the year it was reviewed. A reissue counts in its own edition's year, not the original's.
+- Charts always use the year a release came out, not the year it was reviewed. A reissue counts in its own edition's year, not the original's. Albums have one chart, and tracks and singles share another. EPs and every other type are in the album chart.
 - Catalog data is fetched from `music-metadata` when an item is resolved. After that it changes only when the admin checks a release and applies an update, or edits it by hand. There is no scheduled refresh. An applied update overwrites hand edits.
 - `music-central` knows nothing about the scraper. It only consumes its events, and cannot start a scrape.
 - The source, link, publish date and special label (such as Pitchfork's Best New Album) are kept only for releases from `new-music-agg`, and shown only on the new music page.
@@ -35,7 +35,6 @@ Design notes for `music-central`. Everything here is built except images (covers
 
 How it behaves today, until the owner decides otherwise:
 
-- Charts rank albums and tracks together.
 - If two requests use the same refresh token at once, one succeeds and the session is then revoked, because a reused token looks stolen. Web and mobile apps must refresh once at a time.
 - An access token keeps working for up to 15 minutes after logout or a password change. Disabling a user works at once.
 - Login attempts are not limited.
@@ -95,7 +94,7 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `PUT`, `DELETE /v1/releases/{id}/review` | Your review. A second `PUT` replaces it |
 | `GET /v1/releases/{id}/reviews` | Reviews of a release |
 | `GET /v1/users/{id}`, `GET /v1/users/{id}/reviews` | A profile and its reviews |
-| `GET /v1/users/{id}/charts?year=` | A user's releases from one release year, ranked by score |
+| `GET /v1/users/{id}/charts?year=&kind=` | A user's albums, or tracks and singles, from one release year, ranked by score. `kind` is `CHART_KIND_ALBUM`, the default, or `CHART_KIND_TRACK` |
 | `/v1/lists`, `/v1/lists/{id}` | Create, read, update and delete lists |
 | `/v1/lists/{id}/items` | Add, remove and reorder releases in a list |
 | `GET /v1/users/{id}/lists` | A user's lists |
