@@ -47,12 +47,13 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 6. Build music-ssingh-migration
 
-- Status: built and tested on 2026-12-27. Waiting on a run against a copy of the old data
+- Status: trial run on a copy of the old data done on 2026-12-27. Waiting on the production run
 - Repos: `music-ssingh-migration`
-- Checked with made-up albums, from a real MySQL server through Kafka into `music-central`. Not yet run on a copy of the old data.
-- Before running it on real data, check for albums whose `releaseDate` is the day they were added. The old admin form filled in today's date by default, and a wrong date can mislead matching.
+- Trial result: 280 of 290 albums matched on their own, in about 80 minutes. Their scores, review dates and tags were all kept. Publishing twice added nothing. One matched the wrong release, an EP with the same title and artist as the album, because its old date was a placeholder.
+- Of the 10 that did not match, 8 were resolved by hand through the admin API. One of them failed because of how its accent was stored, which is fixed in `music-metadata`. The other 2 were not found in MusicBrainz.
+- After the production run, rematch the wrong one and resolve the pending ones. The owner has the list, which is kept out of the repos with the rest of the old data.
 - What: read the old MySQL database and publish one `legacy-albums` message per album, as described in `docs/legacy-migration.md`.
-- Done when: it runs against a copy of the old data into local Kafka and `music-central` imports it. Running it against production happens once, only after `music-central` and `music-metadata` are in production, and only when the owner says so.
+- Done when: it has run against production. That happens once, only after `music-central` and `music-metadata` are in production, and only when the owner says so.
 
 ## 7. Daily scrape cron
 
