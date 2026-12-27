@@ -32,18 +32,12 @@ Notes for building `music-central`. Nothing here is built yet.
 ## Using music-metadata
 
 - Call `MatchRelease` with the title, artists, kind and a `reference_date`. For scraped releases use `publish_date`. For migrated albums use the old release date.
-- Store `edition_id` and `edition_note` with the release. Pass `edition_id` to `GetRelease`, or a deluxe edition gets the original's tracks.
+- Store `edition_id` and `edition_note` with the release. Pass `edition_id` to `GetRelease`, or a deluxe edition gets the original's tracks and cover. With it, `cover_art_url` is the edition's own cover if MusicBrainz lists one, and otherwise the release group's.
+- For a track, call `GetTrack` with the match's `recording_id`. It returns the title, artists, length and the releases the track appears on.
 - An empty `match` is normal for new music, because MusicBrainz may not list it yet. `UNAVAILABLE` and `DEADLINE_EXCEEDED` happen when MusicBrainz is busy. Both need a retry later.
 - MusicBrainz allows about one request per second, so ingestion must be slow and patient. Set deadlines of about 30 seconds.
 - Measured on 2026-12-20, about 88 to 92% of scraped releases matched, with no wrong matches found.
 - MusicBrainz genres and ratings are CC BY-NC-SA, so non-commercial use only, with credit. Wikipedia text needs attribution through `source_url`.
-
-## Needed from music-metadata
-
-Not built yet. Add these to `music-metadata` and `music-contracts` before `music-central` needs them.
-
-- A lookup for one track by recording ID, returning its title, artists and length. A track match now returns only the album and the recording ID.
-- A cover for an edition. `cover_art_url` is per release group, so a deluxe edition would get the original's cover. Use the edition's own Cover Art Archive cover when it has one, and fall back to the release group's.
 
 ## REST API
 

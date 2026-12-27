@@ -6,14 +6,14 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 1. Track lookup in music-metadata
 
-- Status: ready
+- Status: done, 2026-12-27, in `music-contracts` v0.3.0
 - Repos: `music-contracts`, `music-metadata`
 - What: an RPC that returns one track by MusicBrainz recording ID, with its title, artist credits, length and the releases it appears on. `music-central` treats tracks as releases, and a track match now returns only the album and the recording ID.
 - Done when: the RPC and its HTTP route work live for a known recording, tests pass, `music-contracts` is tagged with a new minor version, and `music-metadata` uses it.
 
 ## 2. Edition covers in music-metadata
 
-- Status: ready
+- Status: done, 2026-12-27
 - Repos: `music-contracts` if a field changes, `music-metadata`
 - What: when a release is looked up with an `edition_id`, return that edition's own Cover Art Archive cover if it has one, and fall back to the release group's cover. Each edition is its own release in `music-central`, so a deluxe edition must not get the original's cover.
 - Done when: a live edition with its own cover returns it, one without falls back, and tests pass. Can share a contract version with task 1.
@@ -34,7 +34,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 5. Build music-central
 
-- Status: waiting on task 4, and on tasks 1 and 2 for track and edition data
+- Status: waiting on task 4
 - Repos: new `music-central` repo and submodule. Creating the GitHub repo needs the owner's approval, including whether it is public.
 - Parts, each a separate piece of work:
   1. Service skeleton, Postgres in `docker-compose.yml`, schema and migrations
