@@ -126,35 +126,26 @@ There is no registration. The admin creates accounts and resets passwords. There
 
 The admin interface is not designed yet. The API only has to make it possible.
 
-## Listening history (planned)
+## Spotify listening (planned)
 
-Users can link Spotify and Last.fm to their account, so that what they listen to is added automatically. Old listening data can probably be imported from a file, because the APIs may not reach far enough back. None of this is in the API yet.
-
-Checked on 2026-12-27:
-
-- Spotify's [recently played endpoint](https://developer.spotify.com/documentation/web-api/reference/get-recently-played) returns at most 50 items per request, so it has to be polled often.
-- Spotify's [development mode](https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide) needs the app owner to have Premium.
-- Spotify users can [download their extended streaming history](https://support.spotify.com/us/article/understanding-your-data/), which covers the lifetime of the account, as JSON. This fits the import of old data.
-- Last.fm's [`user.getRecentTracks`](https://www.last.fm/api/show/user.getRecentTracks) can be paged and filtered by time, up to 200 items a page.
-- Last.fm's [API terms](https://www.last.fm/api/tos) require an active Pro account, allow only temporary storage, and forbid keeping a permanent copy. Storing Last.fm history permanently would need its consent.
+A user links Spotify to their account and sees what they are playing now and what they played recently, so it is easy to find something to review. None of this is in the API yet.
 
 Decided on 2026-12-27:
 
-- Each play is kept in a history, and its album or track is added to the shared catalog.
-- History never marks an album as listened to, because it is not always accurate. It can suggest that a user seems to have listened to an album. The album counts as listened to only when the user confirms it.
-- History is private. A user can choose to share it.
-- Last.fm is left out for now.
+- Play history is not stored. It is fetched from Spotify when the user looks at it.
+- Seeing something there does not mean it was listened to, because history is not always accurate. An album counts as listened to only when the user marks it.
+- It is private. A user can choose to share it.
+- Last.fm and importing old history are left out.
 
-Spotify's terms conflict with this. The [developer terms](https://developer.spotify.com/terms), updated 2026-12-08, and the [developer policy](https://developer.spotify.com/policy), effective 2027-01-07, were read on 2026-12-27. They define a user's listening data as Spotify content, and:
+Checked on 2026-12-27:
 
-- forbid storing Spotify content indefinitely or building databases of it (terms, IV.3.1.1)
-- forbid analysing it for any purpose, including building user profiles or listening metrics (policy, III.13), which appears to rule out suggesting albums
-- limit passing it to third parties (terms, IV.2.5), which may cover looking it up in MusicBrainz
-- require deleting a user's data within 5 days of disconnecting (terms, V.8)
+- Spotify's [recently played endpoint](https://developer.spotify.com/documentation/web-api/reference/get-recently-played) returns at most 50 items per request, so only recent plays can be shown.
+- Spotify's [development mode](https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide) needs the app owner to have Premium.
+- Spotify's [developer terms](https://developer.spotify.com/terms), updated 2026-12-08, treat a user's listening data as Spotify content. They forbid storing it indefinitely (IV.3.1.1), allow showing it back to that user (V.4), limit passing it to third parties (IV.2.5), and require deleting it within 5 days of disconnecting (V.8).
+- Spotify's [developer policy](https://developer.spotify.com/policy), effective 2027-01-07, forbids analysing it, including building user profiles or listening metrics (III.13). It requires crediting Spotify and linking back to it (II.4).
+- Last.fm's [API terms](https://www.last.fm/api/tos) require an active Pro account and allow only temporary storage.
 
-So automatic history through Spotify's API cannot be built as decided without Spotify's written agreement.
+Unclear in Spotify's terms:
 
-Not decided:
-
-- Where history comes from instead. One option is only importing the file a user downloads from Spotify themselves. It does not come through the API, but whether Spotify's terms still apply to it has not been checked. Another is ListenBrainz, which `music-metadata` already uses for listen counts. Its API returns a user's listens, but its licence, its privacy options and whether it can collect plays from Spotify have not been checked.
-- What makes it look like a user listened to an album, such as how many of its tracks were played.
+- Whether a user may share their plays with visitors. The terms mention only showing them to that user.
+- Whether an album title from Spotify may be looked up in MusicBrainz when the user picks it to review or mark.

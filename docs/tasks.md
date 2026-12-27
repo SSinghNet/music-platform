@@ -59,12 +59,13 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Status: blocked until hosting is chosen
 - What: call `POST /scrape?pages=N` on `new-music-agg` once a day.
 
-## 8. Listening history from Spotify and Last.fm
+## 8. Show what a user is playing on Spotify
 
-- Status: blocked. Spotify's API terms forbid storing play history, so another source has to be chosen. See `docs/music-central.md`
+- Status: ready, except sharing with visitors, which is unclear in Spotify's terms
 - Repos: `music-contracts`, `music-central`
-- What: link Spotify and Last.fm to an account, add what the user listens to automatically, and import old history from a file. Last.fm's terms also forbid storing its data permanently, and it is left out for now.
-- Done when: to be written once the decisions are made.
+- What: link and unlink Spotify, show what is playing now and recent plays without storing them, and let the user mark a release as listened to. See `docs/music-central.md`.
+- Needs: a Spotify developer app, created by the owner, whose account must have Premium.
+- Done when: linking, showing plays, marking a release as listened to and unlinking work with a real Spotify account, no plays are stored, and tests pass.
 
 ## 9. Match editions of albums with the same title
 
