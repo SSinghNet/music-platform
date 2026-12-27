@@ -37,7 +37,7 @@ How it behaves today, until the owner decides otherwise:
 
 - If two requests use the same refresh token at once, one succeeds and the session is then revoked, because a reused token looks stolen. Web and mobile apps must refresh once at a time.
 - An access token keeps working for up to 15 minutes after logout or a password change. Disabling a user works at once.
-- Login attempts are not limited.
+- Failed logins are limited by username, not by address. One password tried across many usernames is not limited. Add a limit by address once hosting is chosen.
 - A rematch is refused if a user reviewed both releases or a list contains both. The admin can delete a review, but only the list's owner can remove a list entry.
 - An entry scraped again after its item was escalated is not tried again on its own.
 - If two old albums resolve to the same release with different reviews, the second stays pending.
@@ -138,11 +138,23 @@ Checked on 2026-12-27:
 - Last.fm's [`user.getRecentTracks`](https://www.last.fm/api/show/user.getRecentTracks) can be paged and filtered by time, up to 200 items a page.
 - Last.fm's [API terms](https://www.last.fm/api/tos) require an active Pro account, allow only temporary storage, and forbid keeping a permanent copy. Storing Last.fm history permanently would need its consent.
 
+Decided on 2026-12-27:
+
+- Each play is kept in a history, and its album or track is added to the shared catalog.
+- History never marks an album as listened to, because it is not always accurate. It can suggest that a user seems to have listened to an album. The album counts as listened to only when the user confirms it.
+- History is private. A user can choose to share it.
+- Last.fm is left out for now.
+
+Spotify's terms conflict with this. The [developer terms](https://developer.spotify.com/terms), updated 2026-12-08, and the [developer policy](https://developer.spotify.com/policy), effective 2027-01-07, were read on 2026-12-27. They define a user's listening data as Spotify content, and:
+
+- forbid storing Spotify content indefinitely or building databases of it (terms, IV.3.1.1)
+- forbid analysing it for any purpose, including building user profiles or listening metrics (policy, III.13), which appears to rule out suggesting albums
+- limit passing it to third parties (terms, IV.2.5), which may cover looking it up in MusicBrainz
+- require deleting a user's data within 5 days of disconnecting (terms, V.8)
+
+So automatic history through Spotify's API cannot be built as decided without Spotify's written agreement.
+
 Not decided:
 
-- What "added" means: releases added to the catalog, a separate history of plays, or both.
-- Whether single plays count, or only an album played mostly through.
-- Whether a user's history is public.
-- Whether to use Last.fm, given its terms.
-
-Spotify's terms on storing data have not been read.
+- Where history comes from instead. One option is only importing the file a user downloads from Spotify themselves. It does not come through the API, but whether Spotify's terms still apply to it has not been checked. Another is ListenBrainz, which `music-metadata` already uses for listen counts. Its API returns a user's listens, but its licence, its privacy options and whether it can collect plays from Spotify have not been checked.
+- What makes it look like a user listened to an album, such as how many of its tracks were played.

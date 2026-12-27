@@ -61,9 +61,9 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 8. Listening history from Spotify and Last.fm
 
-- Status: blocked on the open decisions in `docs/music-central.md`
+- Status: blocked. Spotify's API terms forbid storing play history, so another source has to be chosen. See `docs/music-central.md`
 - Repos: `music-contracts`, `music-central`
-- What: link Spotify and Last.fm to an account, add what the user listens to automatically, and import old history from a file. Last.fm's terms forbid storing its data permanently.
+- What: link Spotify and Last.fm to an account, add what the user listens to automatically, and import old history from a file. Last.fm's terms also forbid storing its data permanently, and it is left out for now.
 - Done when: to be written once the decisions are made.
 
 ## 9. Match editions of albums with the same title
