@@ -84,3 +84,10 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 - Status: blocked until hosting is chosen
 - What: pick an S3-compatible provider, create the bucket and set the image variables listed in the `music-central` README.
+
+## 12. Fix the backend audit findings
+
+- Status: done, 2026-12-27, in `music-contracts` v0.8.0
+- Repos: all
+- What: keep imports going after an outage, let admin lookups go before imports, report scrape results per site, add the release state and username calls the web app needs, update old libraries, and check for updates weekly.
+- Done when: the branches are merged, `music-contracts` is tagged v0.8.0, and `music-central` uses that tag.

@@ -38,5 +38,5 @@ web app, mobile app ── REST ──> music-central
 | Topic | Producer | Status |
 | --- | --- | --- |
 | `releases` | `new-music-agg` | Built. One message per scraped release |
-| `scrape-jobs` | `new-music-agg` | Built. Job status |
+| `scrape-jobs` | `new-music-agg` | Built. Job status, with the result for each site |
 | `legacy-albums` | `music-ssingh-migration` | Built. One message per old album |
