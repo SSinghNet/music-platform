@@ -11,7 +11,8 @@ How the music services fit together. Parts marked planned do not exist yet. See 
 | `music-contracts` | Built | Protobuf contracts and generated Go code |
 | `music-central` | Built | Consumes Kafka, resolves everything through `music-metadata`, owns the database and serves the REST API |
 | `music-ssingh-migration` | Built, not run on the real data yet | One-time import of the retired music.ssingh.net MySQL data into Kafka |
-| Web and mobile apps | Planned | Clients of the `music-central` REST API |
+| `music-web` | In progress. Browsing is built | Web app built to static files and served by Apache. Client of the `music-central` REST API |
+| Mobile app | Planned | Client of the `music-central` REST API |
 
 ## Flow
 
@@ -23,7 +24,7 @@ music-ssingh-migration ── legacy-albums ────────────
                                                                        │   └──> S3 (images)
                                         music-metadata <── gRPC ───────┘
                                         (MatchRelease, GetRelease, ...)
-web app, mobile app ── REST ──> music-central
+music-web, mobile app (planned) ── REST ──> music-central
 ```
 
 ## Principles

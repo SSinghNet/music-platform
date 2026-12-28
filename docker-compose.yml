@@ -119,6 +119,17 @@ services:
         condition: service_started
     stop_grace_period: 20s
 
+  web:
+    build: ./music-web
+    restart: on-failure
+    ports:
+      - "127.0.0.1:8000:8080"
+    environment:
+      API_UPSTREAM: http://central:8082
+    depends_on:
+      central:
+        condition: service_started
+
 volumes:
   kafka-data:
   postgres-data:

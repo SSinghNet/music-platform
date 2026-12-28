@@ -7,6 +7,7 @@ Parent repo for the music services. Each service is its own repo, included here 
 | [new-music-agg](https://github.com/SSinghNet/new-music-agg) | Scrapes new releases and publishes them to Kafka |
 | [music-metadata](https://github.com/SSinghNet/music-metadata) | Looks up artists and releases over gRPC and HTTP |
 | [music-central](https://github.com/SSinghNet/music-central) | Owns the catalog, reviews and lists, and serves the REST API |
+| [music-web](https://github.com/SSinghNet/music-web) | Web app, built to static files and served by Apache |
 | [music-ssingh-migration](https://github.com/SSinghNet/music-ssingh-migration) | One-time import of the old site's albums into Kafka. Run by hand, not part of Docker Compose |
 | [music-contracts](https://github.com/SSinghNet/music-contracts) | gRPC contracts and generated Go code. Not a running service |
 
@@ -26,6 +27,8 @@ curl -X POST 'localhost:8080/scrape?pages=1'
 curl 'localhost:8081/v1/search?query=radiohead'
 curl 'localhost:8082/v1/new-music'
 ```
+
+The web app is on http://localhost:8000.
 
 Releases go to the `releases` topic and job status to `scrape-jobs`. Metadata is served over HTTP on 8081 and gRPC on 9090. `music-central` turns the releases into catalog entries, a few a minute because of MusicBrainz limits, and serves them over HTTP on 8082 and gRPC on 9091. One page of releases takes about an hour. The admin account is created only if it does not exist yet.
 

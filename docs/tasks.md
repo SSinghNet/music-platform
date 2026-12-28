@@ -98,3 +98,22 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Repos: `music-contracts`, `music-central`
 - What: list the artists in the catalog, list the sources and special labels to filter new music by, and return totals with every paged list.
 - Done when: the branches are merged, `music-contracts` is tagged v0.9.0, and `music-central` uses that tag.
+
+## 14. Web app: browsing
+
+- Status: done, 2026-12-27, in `music-contracts` v0.10.0
+- Repos: `music-web`, `music-contracts`, `music-central`
+- What: new music, releases, artists, tags and search, without signing in. Built to static files, because the production host is Apache. The pages are deliberately undesigned: shared components take every visual value from one file of variables. Adds a call for one tag to the API.
+- Done when: the branches are merged, `music-contracts` is tagged v0.10.0 and used by `music-central` and `music-web`, and the app runs in Docker Compose.
+
+## 15. Web app: signing in
+
+- Status: ready
+- Repos: `music-contracts` and `music-central`, then `music-web`
+- What: `music-central` sets the refresh token as an `HttpOnly` cookie, and the page keeps the access token in memory. Then sign-in, reviews, lists, listened, profiles, charts and Spotify.
+
+## 16. Web app: admin
+
+- Status: waiting on task 15
+- Repos: `music-web`
+- What: pages under `/admin` for pending items, matching, covers, tags, users and scrape jobs. MusicBrainz searches take 10 to 30 seconds or fail when it is busy, so they need clear loading and retry states.

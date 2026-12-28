@@ -89,7 +89,7 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `GET /v1/releases/{id}` | Title, artists, dates, types, tags with their source, the shown cover, links, description, stats, tracks, and the other editions of the same release group |
 | `GET /v1/artists` | Artists credited on a release in the catalog, by sort name. Artists credited only on a track of an album are left out, but search finds them |
 | `GET /v1/artists/{id}`, `GET /v1/artists/{id}/releases` | An artist and their releases in the catalog |
-| `GET /v1/tags`, `GET /v1/tags/{id}/releases` | The tag set, and releases with a tag |
+| `GET /v1/tags`, `GET /v1/tags/{id}`, `GET /v1/tags/{id}/releases` | The tag set, one tag, and releases with a tag |
 | `GET /v1/search?q=` | Releases, artists, tags and lists in the catalog |
 | `GET /v1/new-music` | Releases from `new-music-agg`, newest first, with their source, link, publish date and special label. Filters: source, special label, type, date |
 | `GET /v1/new-music/filters` | The sources and special labels that new music in the catalog has, to offer as filters |
