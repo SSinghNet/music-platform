@@ -61,10 +61,12 @@ How it behaves today, until the owner decides otherwise:
 
 JSON under `/v1`. Defined in `music.central.v1` in `music-contracts`, served with grpc-gateway, like `music-metadata`. The web and mobile apps can generate clients from `gen/openapi/music-central.swagger.json` there.
 
-- Auth: `Authorization: Bearer <JWT>`, with a short-lived access token and a refresh token.
+- Auth: `Authorization: Bearer <JWT>`, with a short-lived access token and a refresh token. The web app gets the refresh token in an `HttpOnly` cookie, by logging in with `refresh_token_in_cookie`. Mobile apps get it in the body. See ADR 7 in `music-central`.
 - Reads of the catalog, reviews, profiles and lists are public. Writes need a token. Everything under `/v1/admin` needs the admin account.
 - Lists are paged with `page_size` and `page_token`. Responses carry `next_page_token` and `total_size`, the number of entries on all pages. Search has a total for each type instead. The MusicBrainz search for admins has no total.
 - Errors share one body with a code, a message and any per-field problems.
+- Account, `/v1/me` and admin answers are sent with `Cache-Control: no-store`.
+- A Spotify call without a working link fails with the reason `SPOTIFY_NOT_LINKED`.
 - Pending and dismissed items appear only under `/v1/admin`.
 
 ### Account
@@ -100,11 +102,12 @@ There is no registration. The admin creates accounts and resets passwords. There
 | --- | --- |
 | `PUT`, `DELETE /v1/releases/{id}/review` | Your review. A second `PUT` replaces it |
 | `GET /v1/releases/{id}/reviews` | Reviews of a release |
-| `GET /v1/me/release-states?release_ids=` | Your review of each of up to 100 releases, and when you marked it as listened to |
+| `GET /v1/me/release-states?release_ids=` | Your review of each of up to 100 releases, and since when it counts as listened to |
 | `GET /v1/users/{id}`, `GET /v1/users/{id}/reviews` | A profile and its reviews |
 | `GET /v1/usernames/{username}` | A profile, found by username |
 | `GET /v1/users/{id}/charts?year=&kind=` | A user's albums, or tracks and singles, from one release year, ranked by score. `kind` is `CHART_KIND_ALBUM`, the default, or `CHART_KIND_TRACK` |
-| `PUT`, `DELETE /v1/releases/{id}/listened`, `GET /v1/me/listened` | Marks a release as listened to, and lists your marks |
+| `GET /v1/users/{id}/chart-years?kind=` | The years that a user's chart has entries for |
+| `PUT`, `DELETE /v1/releases/{id}/listened`, `GET /v1/me/listened` | Marks a release as listened to, and lists what you listened to. A release you reviewed counts as listened to without a mark |
 | `GET`, `DELETE /v1/me/spotify` | Whether Spotify is linked, and unlinking it |
 | `POST /v1/me/spotify/link`, `POST /v1/me/spotify/link/complete` | Links Spotify |
 | `GET /v1/me/spotify/plays` | What you are playing now and played recently |
@@ -112,6 +115,7 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `/v1/lists`, `/v1/lists/{id}` | Create, read, update and delete lists |
 | `/v1/lists/{id}/items` | Add, remove and reorder releases in a list |
 | `GET /v1/users/{id}/lists` | A user's lists |
+| `GET /v1/me/lists?release_id=` | Your lists, and which of them hold a release |
 
 ### Admin
 
@@ -119,11 +123,14 @@ There is no registration. The admin creates accounts and resets passwords. There
 | --- | --- |
 | `GET /v1/admin/pending` | Unmatched releases, releases without a cover, and migrated albums with review text but no score. Filters: kind, source, status, date |
 | `GET /v1/admin/pending/{id}` | Original text, source, link, retry history, and fresh candidates from `MatchRelease` |
+| `GET /v1/admin/pending/{id}/candidates` | Only the candidates, since asking MusicBrainz is slow. `without_candidates=true` leaves them out of the call above |
+| `GET /v1/admin/pending/filters` | The sources that pending items have |
 | `POST /v1/admin/pending/{id}/resolve` | Links the item to a MusicBrainz release and edition. For a migrated album, also attaches its score, review and tags. An album with a review but no score needs a score here |
 | `POST /v1/admin/pending/{id}/retry` | Retries now, with 3 new tries |
 | `POST /v1/admin/pending/retry` | Retries every escalated unmatched release with 3 new tries, or only those from chosen sources. Malformed items are left alone |
 | `POST /v1/admin/pending/{id}/dismiss` | Removes junk from the queue |
 | `GET /v1/admin/metadata/search?q=` | Searches `music-metadata`, to find MusicBrainz IDs |
+| `GET /v1/admin/metadata/release-groups/{id}/editions` | The editions of a MusicBrainz release group, to pick one |
 | `POST /v1/admin/releases` | Adds a release by MusicBrainz ID |
 | `GET /v1/admin/releases/{id}/metadata-diff` | Fetches the release from `music-metadata` now and compares it, field by field, with what is stored |
 | `POST /v1/admin/releases/{id}/metadata-diff/apply` | Applies the update, or chosen fields of it |
@@ -147,7 +154,7 @@ The admin interface is not designed yet. The API only has to make it possible.
 A user links Spotify to their account and sees what they are playing now and their last 50 plays, so it is easy to find something to review or mark as listened to.
 
 - Plays are fetched when the user looks, and never stored. See ADR 5 in `music-central`.
-- Seeing something there does not mean it was listened to. An album or track counts as listened to only when the user marks it. Marks are private.
+- Seeing something there does not mean it was listened to. An album or track counts as listened to only when the user marks or reviews it. Marks are private.
 - Picking an album or track looks it up in MusicBrainz and adds it to the catalog.
 - Last.fm and importing old history are left out.
 
