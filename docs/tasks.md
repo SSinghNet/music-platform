@@ -117,3 +117,28 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Status: done
 - Repos: `music-contracts` and `music-central`, then `music-web`
 - What: pages under `/admin` for pending items, matching, covers, tags, users and scrape jobs. MusicBrainz searches take 10 to 30 seconds or fail when it is busy, so they need clear loading and retry states.
+
+## 17. Close the remaining API gaps
+
+- Status: in progress
+- Repos: `music-contracts`, `music-central`, then `music-web`
+- What: admin user search and moderation, artist editing, deleting releases, track editing, pending search with bulk dismiss and restore, tag sorting, covers on lists, profile counts and managing your own sessions. Then use them in the pages.
+
+## 18. Shared components on Bits UI
+
+- Status: in progress
+- Repos: `music-web`
+- What: use Bits UI inside the shared components, still unstyled, and show every component in every state on `/components` for styling.
+
+## 19. Audit all services and the web app
+
+- Status: waiting on tasks 17 and 18
+- Repos: all
+- What: look for bugs, security problems, slow calls and accessibility problems, and fix them. Admin searches took 3 to 4 seconds on 2026-12-27.
+- Done when: every finding is fixed or listed here with the reason it was left.
+
+## 20. Statistics, year in review, follows, activity and export
+
+- Status: waiting on task 19
+- Repos: `music-contracts`, `music-central`, `music-web`
+- What: statistics for each user, a year in review, following users, a feed of what they review and list, and a CSV export of your own data. Listened marks stay private.
