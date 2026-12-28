@@ -91,3 +91,10 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Repos: all
 - What: keep imports going after an outage, let admin lookups go before imports, report scrape results per site, add the release state and username calls the web app needs, update old libraries, and check for updates weekly.
 - Done when: the branches are merged, `music-contracts` is tagged v0.8.0, and `music-central` uses that tag.
+
+## 13. Fill the API gaps for the web app
+
+- Status: done, 2026-12-27, in `music-contracts` v0.9.0
+- Repos: `music-contracts`, `music-central`
+- What: list the artists in the catalog, list the sources and special labels to filter new music by, and return totals with every paged list.
+- Done when: the branches are merged, `music-contracts` is tagged v0.9.0, and `music-central` uses that tag.

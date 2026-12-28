@@ -63,7 +63,7 @@ JSON under `/v1`. Defined in `music.central.v1` in `music-contracts`, served wit
 
 - Auth: `Authorization: Bearer <JWT>`, with a short-lived access token and a refresh token.
 - Reads of the catalog, reviews, profiles and lists are public. Writes need a token. Everything under `/v1/admin` needs the admin account.
-- Lists are paged with `page_size` and `page_token`. Responses carry `next_page_token`.
+- Lists are paged with `page_size` and `page_token`. Responses carry `next_page_token` and `total_size`, the number of entries on all pages. Search has a total for each type instead. The MusicBrainz search for admins has no total.
 - Errors share one body with a code, a message and any per-field problems.
 - Pending and dismissed items appear only under `/v1/admin`.
 
@@ -87,10 +87,12 @@ There is no registration. The admin creates accounts and resets passwords. There
 | --- | --- |
 | `GET /v1/releases` | Filters: artist, tag, type, release date range, MusicBrainz ID. Sorting |
 | `GET /v1/releases/{id}` | Title, artists, dates, types, tags with their source, the shown cover, links, description, stats, tracks, and the other editions of the same release group |
+| `GET /v1/artists` | Artists credited on a release in the catalog, by sort name. Artists credited only on a track of an album are left out, but search finds them |
 | `GET /v1/artists/{id}`, `GET /v1/artists/{id}/releases` | An artist and their releases in the catalog |
 | `GET /v1/tags`, `GET /v1/tags/{id}/releases` | The tag set, and releases with a tag |
 | `GET /v1/search?q=` | Releases, artists, tags and lists in the catalog |
 | `GET /v1/new-music` | Releases from `new-music-agg`, newest first, with their source, link, publish date and special label. Filters: source, special label, type, date |
+| `GET /v1/new-music/filters` | The sources and special labels that new music in the catalog has, to offer as filters |
 
 ### User data
 
