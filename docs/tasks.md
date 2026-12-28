@@ -165,6 +165,6 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 24. A list of releases to listen to
 
-- Status: in progress, waiting for the owner's review
+- Status: done, 2026-12-28
 - Repos: `music-contracts`, `music-central`, `music-web`
 - What: a private list of releases to listen to, asked for by the owner on 2026-12-28. Releases are added and removed on their page, and listed at `/to-listen`.
