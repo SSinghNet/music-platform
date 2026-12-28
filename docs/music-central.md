@@ -63,7 +63,8 @@ JSON under `/v1`. Defined in `music.central.v1` in `music-contracts`, served wit
 
 - Auth: `Authorization: Bearer <JWT>`, with a short-lived access token and a refresh token. The web app gets the refresh token in an `HttpOnly` cookie, by logging in with `refresh_token_in_cookie`. Mobile apps get it in the body. See ADR 7 in `music-central`.
 - Reads of the catalog, reviews, profiles and lists are public. Writes need a token. Everything under `/v1/admin` needs the admin account.
-- Lists are paged with `page_size` and `page_token`. Responses carry `next_page_token` and `total_size`, the number of entries on all pages. Search has a total for each type instead. The MusicBrainz search for admins has no total.
+- Lists are paged with `page_size` and either `page`, a number that starts at 1, or `page_token`. Responses carry `next_page_token` and `total_size`, the number of entries on all pages. Search has a total for each type instead. The feed and the MusicBrainz search for admins have no total and take only `page_token`.
+- An artist has a type, such as person or group, from MusicBrainz. Artists in lists carry the credit of their photo.
 - A release in a list, a review, a chart or any other answer carries its tags with their source, by name, as on the release itself.
 - Errors share one body with a code, a message and any per-field problems.
 - Account, `/v1/me` and admin answers are sent with `Cache-Control: no-store`.

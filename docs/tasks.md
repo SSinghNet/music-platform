@@ -23,6 +23,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Status: waiting until 2027-01-03
 - Repos: none changed unless the check finds problems
 - What: scrape releases published since 2026-12-20, run each through `MatchRelease` and check the matches by hand, especially imperfect or oddly dated ones. On 2026-12-20, 88% of 200 unseen releases matched, with no wrong matches found. Fix misses only with general rules, never one-off fixes.
+- Look at these misses from 2026-12-28 too. MusicBrainz lists each under a slightly different title: "Starr Girl" is "Starrgirl", "Ow 8" is "Ow ∞", "SOTC II" is "Standing on the Corner II", and "Sittin' With Blaze: A Tribute To Blaze Foley" is "Sittin’ With Blaze".
 - Done when: the match rate and any wrong matches are reported, and any fixes are pushed with tests.
 
 ## 4. Define the music-central API
@@ -168,3 +169,10 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Status: done, 2026-12-28
 - Repos: `music-contracts`, `music-central`, `music-web`
 - What: a private list of releases to listen to, asked for by the owner on 2026-12-28. Releases are added and removed on their page, and listed at `/to-listen`.
+
+## 25. Page numbers, artist types and photo credits in lists
+
+- Status: in review since 2026-12-28, for `music-contracts` v0.18.0
+- Repos: `music-contracts`, `music-central`, `music-web`
+- What: close three API gaps the design turned up. Lists can go straight to a page number or the last page, artists say whether they are a person or a group so the page can say "Born" or "Formed", and artists in lists carry the credit of their photo.
+- Done when: the branches are merged, `music-contracts` is tagged v0.18.0 and used by both others, and the existing artists have been looked up again for their type.
