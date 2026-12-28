@@ -28,7 +28,7 @@ curl 'localhost:8081/v1/search?query=radiohead'
 curl 'localhost:8082/v1/new-music'
 ```
 
-The web app is on http://localhost:8000.
+The web app is on http://localhost:8000. Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `.env` before the first start to get an account. For Spotify, use http://127.0.0.1:8000, the address Spotify returns to.
 
 Releases go to the `releases` topic and job status to `scrape-jobs`. Metadata is served over HTTP on 8081 and gRPC on 9090. `music-central` turns the releases into catalog entries, a few a minute because of MusicBrainz limits, and serves them over HTTP on 8082 and gRPC on 9091. One page of releases takes about an hour. The admin account is created only if it does not exist yet.
 

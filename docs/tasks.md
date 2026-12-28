@@ -108,12 +108,12 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 15. Web app: signing in
 
-- Status: ready
+- Status: in review
 - Repos: `music-contracts` and `music-central`, then `music-web`
 - What: `music-central` sets the refresh token as an `HttpOnly` cookie, and the page keeps the access token in memory. Then sign-in, reviews, lists, listened, profiles, charts and Spotify.
 
 ## 16. Web app: admin
 
-- Status: waiting on task 15
-- Repos: `music-web`
+- Status: in review
+- Repos: `music-contracts` and `music-central`, then `music-web`
 - What: pages under `/admin` for pending items, matching, covers, tags, users and scrape jobs. MusicBrainz searches take 10 to 30 seconds or fail when it is busy, so they need clear loading and retry states.

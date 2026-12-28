@@ -95,6 +95,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-local-development-only-not-for-deployment}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      INSECURE_COOKIES: "true"
       LEGACY_REVIEWER: ${LEGACY_REVIEWER:-}
       METADATA_ADDRESS: metadata:9090
       SPOTIFY_CLIENT_ID: ${SPOTIFY_CLIENT_ID:-}
