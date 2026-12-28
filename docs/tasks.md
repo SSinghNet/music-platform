@@ -176,3 +176,11 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Repos: `music-contracts`, `music-central`, `music-web`
 - What: close three API gaps the design turned up. Lists can go straight to a page number or the last page, artists say whether they are a person or a group so the page can say "Born" or "Formed", and artists in lists carry the credit of their photo.
 - Done when: the branches are merged, `music-contracts` is tagged v0.18.0 and used by both others, and the existing artists have been looked up again for their type.
+
+## 26. Fix the review findings of v0.18.0
+
+- Status: done, 2026-12-28
+- Repos: `music-central`, `music-web`
+- What: page numbers can be typed on phones, and listened releases, a user's lists, sessions and the reviews of a release go straight to a page too. `music-central` keeps links from lookups only if they are http or https.
+- Left as it is: a migration that queues every artist for a new lookup puts them ahead of new artists until the queue is empty. It happens once for each such migration.
+- Still to check: typing a page number on a real iPhone.
