@@ -172,7 +172,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 25. Page numbers, artist types and photo credits in lists
 
-- Status: in review since 2026-12-28, for `music-contracts` v0.18.0
+- Status: done, 2026-12-28, in `music-contracts` v0.18.0
 - Repos: `music-contracts`, `music-central`, `music-web`
 - What: close three API gaps the design turned up. Lists can go straight to a page number or the last page, artists say whether they are a person or a group so the page can say "Born" or "Formed", and artists in lists carry the credit of their photo.
 - Done when: the branches are merged, `music-contracts` is tagged v0.18.0 and used by both others, and the existing artists have been looked up again for their type.
