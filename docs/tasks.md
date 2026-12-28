@@ -94,7 +94,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 13. Fill the API gaps for the web app
 
-- Status: waiting on review and merge, 2026-12-27
+- Status: done, 2026-12-27, in `music-contracts` v0.9.0
 - Repos: `music-contracts`, `music-central`
 - What: list the artists in the catalog, list the sources and special labels to filter new music by, and return totals with every paged list.
 - Done when: the branches are merged, `music-contracts` is tagged v0.9.0, and `music-central` uses that tag.
