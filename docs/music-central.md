@@ -106,12 +106,13 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `PUT`, `DELETE /v1/releases/{id}/review` | Your review. A second `PUT` replaces it |
 | `GET /v1/releases/{id}/reviews` | Reviews of a release |
 | `GET /v1/reviews/{id}` | One review, with its user and release. Public |
-| `GET /v1/me/release-states?release_ids=` | Your review of each of up to 100 releases, since when it counts as listened to, and whether you marked it |
+| `GET /v1/me/release-states?release_ids=` | Your review of each of up to 100 releases, since when it counts as listened to, whether you marked it, and since when it is on your list to listen to |
 | `GET /v1/users/{id}`, `GET /v1/users/{id}/reviews` | A profile and its reviews |
 | `GET /v1/usernames/{username}` | A profile, found by username |
 | `GET /v1/users/{id}/charts?year=&kind=` | A user's albums, or tracks and singles, from one release year, ranked by score. `kind` is `CHART_KIND_ALBUM`, the default, or `CHART_KIND_TRACK` |
 | `GET /v1/users/{id}/chart-years?kind=` | The years that a user's chart has entries for |
 | `PUT`, `DELETE /v1/releases/{id}/listened`, `GET /v1/me/listened` | Marks a release as listened to, and lists what you listened to. A release you reviewed counts as listened to without a mark |
+| `PUT`, `DELETE /v1/releases/{id}/to-listen`, `GET /v1/me/to-listen` | Your private list of releases to listen to, newest first. Marking a release as listened to or reviewing it takes it off |
 | `GET`, `DELETE /v1/me/spotify` | Whether Spotify is linked, and unlinking it |
 | `POST /v1/me/spotify/link`, `POST /v1/me/spotify/link/complete` | Links Spotify |
 | `GET /v1/me/spotify/plays` | What you are playing now and played recently |
@@ -144,7 +145,7 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `GET /v1/admin/releases/{id}/metadata-diff` | Fetches the release from `music-metadata` now and compares it, field by field, with what is stored |
 | `POST /v1/admin/releases/{id}/metadata-diff/apply` | Applies the update, or chosen fields of it |
 | `PATCH /v1/admin/releases/{id}` | Edits fields by hand, including the length and the tracks |
-| `DELETE /v1/admin/releases/{id}` | Deletes a release that no review, listened mark, list or open pending item uses. See ADR 10 in `music-central` |
+| `DELETE /v1/admin/releases/{id}` | Deletes a release that no review, listened mark, to-listen entry, list or open pending item uses. See ADR 10 in `music-central` |
 | `PATCH /v1/admin/artists/{id}` | Edits an artist's name, sort name and bio. An edited field is no longer updated from `music-metadata`. See ADR 9 in `music-central` |
 | `GET /v1/admin/artists/{id}/edits`, `POST /v1/admin/artists/{id}/edits/reset` | Lists the fields of an artist that were edited by hand, and hands them back to `music-metadata` |
 | `PUT`, `DELETE /v1/admin/artists/{id}/image` | Sets an artist's photo with its credit, or removes it |
