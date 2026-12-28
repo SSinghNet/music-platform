@@ -144,6 +144,7 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `PATCH /v1/admin/releases/{id}` | Edits fields by hand, including the length and the tracks |
 | `DELETE /v1/admin/releases/{id}` | Deletes a release that no review, listened mark, list or open pending item uses. See ADR 10 in `music-central` |
 | `PATCH /v1/admin/artists/{id}` | Edits an artist's name, sort name and bio. An edited field is no longer updated from `music-metadata`. See ADR 9 in `music-central` |
+| `GET /v1/admin/artists/{id}/edits`, `POST /v1/admin/artists/{id}/edits/reset` | Lists the fields of an artist that were edited by hand, and hands them back to `music-metadata` |
 | `PUT`, `DELETE /v1/admin/artists/{id}/image` | Sets an artist's photo with its credit, or removes it |
 | `POST /v1/admin/releases/{id}/rematch` | Fixes a wrong match by moving its mentions, reviews and list entries to the right release |
 | `POST /v1/admin/releases/{id}/tags`, `DELETE /v1/admin/releases/{id}/tags/{tag_id}` | Adds or removes a tag |

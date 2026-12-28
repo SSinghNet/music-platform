@@ -153,14 +153,12 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 22. Smaller cover sizes
 
-- Status: ready
+- Status: tabled by the owner on 2026-12-28
 - Repos: `music-central`, `music-contracts`, `music-web`
 - What: covers are stored once, at most 1200 pixels wide, but lists show them small. The first screen of releases loads about 2.5 MB of images. Store or make a small size too. ADR 6 in `music-central` chose one size, so change it first.
 
-## 23. Decide on open behaviour
+## 23. Artist fields back to automatic, and compilations
 
-- Status: blocked on the owner
-- What:
-  - Whether a refresh token may be used twice within a few seconds. Now a lost answer signs the user out, because a reused token looks stolen.
-  - Whether compilations from Pitchfork, which have no artist, become releases by "Various Artists". They are only logged now.
-  - Whether admins can hand an artist field that was edited back to `music-metadata`. See ADR 9 in `music-central`.
+- Status: done, 2026-12-28
+- Repos: `music-contracts`, `music-central`, `music-web`, `new-music-agg`
+- What: let admins hand an artist field that was edited by hand back to `music-metadata`, and publish Pitchfork compilations, which list no artist, as "Various Artists". The owner chose both on 2026-12-28, and chose to keep ending a session at once when a refresh token is used twice.
