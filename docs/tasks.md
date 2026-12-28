@@ -51,6 +51,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Repos: `music-ssingh-migration`
 - Trial result: 280 of 290 albums matched on their own, in about 80 minutes. Their scores, review dates and tags were all kept. Publishing twice added nothing. One matched the wrong release, an EP with the same title and artist as the album, because its old date was a placeholder.
 - Of the 10 that did not match, 8 were resolved by hand through the admin API. One of them failed because of how its accent was stored, which is fixed in `music-metadata`. The other 2 were not found in MusicBrainz.
+- Second trial, on the local platform on 2026-12-27: 289 of 290 albums imported, 8 of them resolved and 1 rematched by hand. The score, dates, review text and tags of each were compared with the old data and are the same. The missing album is not in MusicBrainz.
 - After the production run, rematch the wrong one and resolve the pending ones. The owner has the list, which is kept out of the repos with the rest of the old data.
 - What: read the old MySQL database and publish one `legacy-albums` message per album, as described in `docs/legacy-migration.md`.
 - Done when: it has run against production. That happens once, only after `music-central` and `music-metadata` are in production, and only when the owner says so.
@@ -120,25 +121,46 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 17. Close the remaining API gaps
 
-- Status: in progress
+- Status: done, 2026-12-27, in `music-contracts` v0.12.0 and v0.13.0
 - Repos: `music-contracts`, `music-central`, then `music-web`
 - What: admin user search and moderation, artist editing, deleting releases, track editing, pending search with bulk dismiss and restore, tag sorting, covers on lists, profile counts and managing your own sessions. Then use them in the pages.
 
 ## 18. Shared components on Bits UI
 
-- Status: in progress
+- Status: done, 2026-12-27
 - Repos: `music-web`
 - What: use Bits UI inside the shared components, still unstyled, and show every component in every state on `/components` for styling.
 
 ## 19. Audit all services and the web app
 
-- Status: waiting on tasks 17 and 18
+- Status: done, 2026-12-27
 - Repos: all
 - What: look for bugs, security problems, slow calls and accessibility problems, and fix them. Admin searches took 3 to 4 seconds on 2026-12-27.
 - Done when: every finding is fixed or listed here with the reason it was left.
+- Fixed: see the "Fix the audit findings" pull requests of `music-central`, `music-metadata`, `new-music-agg` and `music-web`. What was left is in tasks 21 to 23.
 
 ## 20. Statistics, year in review, follows, activity and export
 
-- Status: waiting on task 19
+- Status: done, 2026-12-27, in `music-contracts` v0.13.0
 - Repos: `music-contracts`, `music-central`, `music-web`
 - What: statistics for each user, a year in review, following users, a feed of what they review and list, and a CSV export of your own data. Listened marks stay private.
+
+## 21. Prepare the platform for a server
+
+- Status: blocked until hosting is set up
+- Repos: this one, `music-central`
+- What: limit failed logins by address, because anyone can now block a username with 10 wrong passwords. Limit wrong guesses of the current password when changing it, and uploads for each user. Set memory limits and `GOMEMLIMIT`, since a large export needs about 900 MB. Add a health check for `music-central` to Docker Compose. Back up Postgres and the images.
+
+## 22. Smaller cover sizes
+
+- Status: ready
+- Repos: `music-central`, `music-contracts`, `music-web`
+- What: covers are stored once, at most 1200 pixels wide, but lists show them small. The first screen of releases loads about 2.5 MB of images. Store or make a small size too. ADR 6 in `music-central` chose one size, so change it first.
+
+## 23. Decide on open behaviour
+
+- Status: blocked on the owner
+- What:
+  - Whether a refresh token may be used twice within a few seconds. Now a lost answer signs the user out, because a reused token looks stolen.
+  - Whether compilations from Pitchfork, which have no artist, become releases by "Various Artists". They are only logged now.
+  - Whether admins can hand an artist field that was edited back to `music-metadata`. See ADR 9 in `music-central`.

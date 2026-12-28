@@ -38,6 +38,8 @@ To show Spotify plays, put `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and `SPO
 
 Set `LEGACY_REVIEWER` to the username that owns the reviews from the old site before importing them. The passwords and secrets in `docker-compose.yml` are for local use only.
 
+On a server, make only `web` reachable from outside. The scraper, `music-metadata`, Kafka, Postgres and the gRPC ports have no sign-in or use the local passwords, so keep them on this computer's address. Set your own `JWT_SECRET`, `POSTGRES_PASSWORD` (letters and digits, because it goes into an address), `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` in `.env`, and set `INSECURE_COOKIES=false`. `music-central` then refuses to start with the public `JWT_SECRET`. If the web app is served from another address than the API, set `WEB_ORIGIN` to the web app's.
+
 To run a service outside Docker, start only Kafka. It listens on `localhost:9092` for the host and `kafka:19092` for other containers.
 
 ```sh

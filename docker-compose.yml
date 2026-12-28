@@ -1,9 +1,16 @@
 name: music-platform
 
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
 services:
   kafka:
     image: apache/kafka:4.1.0
-    restart: on-failure
+    restart: unless-stopped
+    logging: *logging
     ports:
       - "127.0.0.1:9092:9092"
     environment:
@@ -20,17 +27,23 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx256m
+      KAFKA_LOG_RETENTION_HOURS: 720
+      KAFKA_OFFSETS_RETENTION_MINUTES: 43200
     volumes:
       - kafka-data:/var/lib/kafka/data
     healthcheck:
       test: /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092
-      interval: 5s
-      timeout: 10s
-      retries: 12
+      interval: 1m
+      timeout: 20s
+      retries: 3
+      start_period: 2m
+      start_interval: 5s
 
   scraper:
     build: ./new-music-agg
-    restart: on-failure
+    restart: unless-stopped
+    logging: *logging
     ports:
       - "127.0.0.1:8080:8080"
     environment:
@@ -42,7 +55,8 @@ services:
 
   metadata:
     build: ./music-metadata
-    restart: on-failure
+    restart: unless-stopped
+    logging: *logging
     ports:
       - "127.0.0.1:8081:8081"
       - "127.0.0.1:9090:9090"
@@ -50,12 +64,13 @@ services:
 
   postgres:
     image: postgres:18-alpine
-    restart: on-failure
+    restart: unless-stopped
+    logging: *logging
     ports:
       - "127.0.0.1:5432:5432"
     environment:
       POSTGRES_USER: music
-      POSTGRES_PASSWORD: music
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-music}
       POSTGRES_DB: music
     volumes:
       - postgres-data:/var/lib/postgresql
@@ -67,12 +82,13 @@ services:
 
   s3:
     image: versity/versitygw:v1.12.0
-    restart: on-failure
+    restart: unless-stopped
+    logging: *logging
     ports:
       - "127.0.0.1:7070:7070"
     environment:
-      ROOT_ACCESS_KEY: music
-      ROOT_SECRET_KEY: music-secret
+      ROOT_ACCESS_KEY: ${S3_ACCESS_KEY_ID:-music}
+      ROOT_SECRET_KEY: ${S3_SECRET_ACCESS_KEY:-music-secret}
       VGW_BACKEND: posix
       VGW_BACKEND_ARG: /data
       VGW_HEALTH: /health
@@ -86,16 +102,18 @@ services:
 
   central:
     build: ./music-central
-    restart: on-failure
+    restart: unless-stopped
+    logging: *logging
     ports:
       - "127.0.0.1:8082:8082"
       - "127.0.0.1:9091:9091"
     environment:
-      DATABASE_URL: postgres://music:music@postgres:5432/music?sslmode=disable
+      DATABASE_URL: postgres://music:${POSTGRES_PASSWORD:-music}@postgres:5432/music?sslmode=disable
       JWT_SECRET: ${JWT_SECRET:-local-development-only-not-for-deployment}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
-      INSECURE_COOKIES: "true"
+      INSECURE_COOKIES: ${INSECURE_COOKIES:-true}
+      WEB_ORIGIN: ${WEB_ORIGIN:-}
       LEGACY_REVIEWER: ${LEGACY_REVIEWER:-}
       METADATA_ADDRESS: metadata:9090
       SPOTIFY_CLIENT_ID: ${SPOTIFY_CLIENT_ID:-}
@@ -105,8 +123,8 @@ services:
       S3_BUCKET: music
       S3_ENDPOINT: http://s3:7070
       S3_UPLOAD_ENDPOINT: ${S3_UPLOAD_ENDPOINT:-http://localhost:7070}
-      S3_ACCESS_KEY_ID: music
-      S3_SECRET_ACCESS_KEY: music-secret
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-music}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-music-secret}
       S3_SET_UP_BUCKET: "true"
       IMAGES_URL: ${IMAGES_URL:-http://localhost:7070/music}
     depends_on:
@@ -122,7 +140,8 @@ services:
 
   web:
     build: ./music-web
-    restart: on-failure
+    restart: unless-stopped
+    logging: *logging
     ports:
       - "127.0.0.1:8000:8080"
     environment:

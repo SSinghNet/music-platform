@@ -78,6 +78,8 @@ JSON under `/v1`. Defined in `music.central.v1` in `music-contracts`, served wit
 | `POST /v1/auth/logout` | Revokes the refresh token |
 | `GET`, `PATCH /v1/me` | Your profile |
 | `POST /v1/me/password` | Changes your password |
+| `GET /v1/me/sessions`, `DELETE /v1/me/sessions/{id}`, `POST /v1/me/sessions/end-others` | Your sessions with their start and last use, and ending one or all others. The device and place are not recorded. See ADR 11 in `music-central` |
+| `GET /v1/me/export?kind=` | Your reviews, listened releases or lists as CSV |
 | `PUT`, `DELETE /v1/me/picture` | Sets your profile picture from an upload, or removes it |
 | `POST /v1/uploads` | Returns a presigned S3 URL to upload an image to, for a profile picture or a cover |
 
@@ -91,7 +93,7 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `GET /v1/releases/{id}` | Title, artists, dates, types, tags with their source, the shown cover, links, description, stats, tracks, and the other editions of the same release group |
 | `GET /v1/artists` | Artists credited on a release in the catalog, by sort name. Artists credited only on a track of an album are left out, but search finds them |
 | `GET /v1/artists/{id}`, `GET /v1/artists/{id}/releases` | An artist and their releases in the catalog |
-| `GET /v1/tags`, `GET /v1/tags/{id}`, `GET /v1/tags/{id}/releases` | The tag set, one tag, and releases with a tag |
+| `GET /v1/tags`, `GET /v1/tags/{id}`, `GET /v1/tags/{id}/releases` | The tag set by name or number of releases, one tag, and releases with a tag |
 | `GET /v1/search?q=` | Releases, artists, tags and lists in the catalog |
 | `GET /v1/new-music` | Releases from `new-music-agg`, newest first, with their source, link, publish date and special label. Filters: source, special label, type, date |
 | `GET /v1/new-music/filters` | The sources and special labels that new music in the catalog has, to offer as filters |
@@ -102,7 +104,7 @@ There is no registration. The admin creates accounts and resets passwords. There
 | --- | --- |
 | `PUT`, `DELETE /v1/releases/{id}/review` | Your review. A second `PUT` replaces it |
 | `GET /v1/releases/{id}/reviews` | Reviews of a release |
-| `GET /v1/me/release-states?release_ids=` | Your review of each of up to 100 releases, and since when it counts as listened to |
+| `GET /v1/me/release-states?release_ids=` | Your review of each of up to 100 releases, since when it counts as listened to, and whether you marked it |
 | `GET /v1/users/{id}`, `GET /v1/users/{id}/reviews` | A profile and its reviews |
 | `GET /v1/usernames/{username}` | A profile, found by username |
 | `GET /v1/users/{id}/charts?year=&kind=` | A user's albums, or tracks and singles, from one release year, ranked by score. `kind` is `CHART_KIND_ALBUM`, the default, or `CHART_KIND_TRACK` |
@@ -115,26 +117,34 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `/v1/lists`, `/v1/lists/{id}` | Create, read, update and delete lists |
 | `/v1/lists/{id}/items` | Add, remove and reorder releases in a list |
 | `GET /v1/users/{id}/lists` | A user's lists |
+| `GET /v1/users/{id}/statistics?year=` | Counts, averages, score ranges, months, decades, top tags and artists, and the highest and lowest reviews, for all time or one year. From reviews only, because listened marks are private |
+| `PUT`, `DELETE`, `GET /v1/me/following/{user_id}` | Follows or unfollows a user, and whether you follow each other |
+| `GET /v1/users/{id}/following`, `GET /v1/users/{id}/followers` | Who a user follows, and who follows them. Public |
+| `GET /v1/me/feed` | Reviews and lists by the users you follow, newest first. See ADR 12 in `music-central` |
 | `GET /v1/me/lists?release_id=` | Your lists, and which of them hold a release |
 
 ### Admin
 
 | Endpoint | Purpose |
 | --- | --- |
-| `GET /v1/admin/pending` | Unmatched releases, releases without a cover, and migrated albums with review text but no score. Filters: kind, source, status, date |
+| `GET /v1/admin/pending` | Unmatched releases, releases without a cover, and migrated albums with review text but no score. Filters: text, kind, source, status, date |
 | `GET /v1/admin/pending/{id}` | Original text, source, link, retry history, and fresh candidates from `MatchRelease` |
 | `GET /v1/admin/pending/{id}/candidates` | Only the candidates, since asking MusicBrainz is slow. `without_candidates=true` leaves them out of the call above |
 | `GET /v1/admin/pending/filters` | The sources that pending items have |
 | `POST /v1/admin/pending/{id}/resolve` | Links the item to a MusicBrainz release and edition. For a migrated album, also attaches its score, review and tags. An album with a review but no score needs a score here |
 | `POST /v1/admin/pending/{id}/retry` | Retries now, with 3 new tries |
 | `POST /v1/admin/pending/retry` | Retries every escalated unmatched release with 3 new tries, or only those from chosen sources. Malformed items are left alone |
-| `POST /v1/admin/pending/{id}/dismiss` | Removes junk from the queue |
+| `POST /v1/admin/pending/{id}/dismiss`, `POST /v1/admin/pending/dismiss` | Removes one junk item from the queue, or up to 100 |
+| `POST /v1/admin/pending/{id}/restore` | Brings a dismissed item back |
 | `GET /v1/admin/metadata/search?q=` | Searches `music-metadata`, to find MusicBrainz IDs |
 | `GET /v1/admin/metadata/release-groups/{id}/editions` | The editions of a MusicBrainz release group, to pick one |
 | `POST /v1/admin/releases` | Adds a release by MusicBrainz ID |
 | `GET /v1/admin/releases/{id}/metadata-diff` | Fetches the release from `music-metadata` now and compares it, field by field, with what is stored |
 | `POST /v1/admin/releases/{id}/metadata-diff/apply` | Applies the update, or chosen fields of it |
-| `PATCH /v1/admin/releases/{id}` | Edits fields by hand |
+| `PATCH /v1/admin/releases/{id}` | Edits fields by hand, including the length and the tracks |
+| `DELETE /v1/admin/releases/{id}` | Deletes a release that no review, listened mark, list or open pending item uses. See ADR 10 in `music-central` |
+| `PATCH /v1/admin/artists/{id}` | Edits an artist's name, sort name and bio. An edited field is no longer updated from `music-metadata`. See ADR 9 in `music-central` |
+| `PUT`, `DELETE /v1/admin/artists/{id}/image` | Sets an artist's photo with its credit, or removes it |
 | `POST /v1/admin/releases/{id}/rematch` | Fixes a wrong match by moving its mentions, reviews and list entries to the right release |
 | `POST /v1/admin/releases/{id}/tags`, `DELETE /v1/admin/releases/{id}/tags/{tag_id}` | Adds or removes a tag |
 | `PATCH`, `DELETE /v1/admin/tags/{id}`, `POST /v1/admin/tags/{id}/merge` | Renames, deletes or merges tags |
@@ -142,12 +152,13 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `POST /v1/admin/releases/{id}/covers` | Adds a cover, either from a presigned S3 upload or from a URL that `music-central` fetches into S3 |
 | `PUT /v1/admin/releases/{id}/covers/{cover_id}/shown` | Sets the flag for the shown cover |
 | `DELETE /v1/admin/releases/{id}/covers/{cover_id}` | Removes a cover |
-| `GET`, `POST /v1/admin/users`, `PATCH /v1/admin/users/{id}` | Lists, creates and edits users, including password resets and disabling |
+| `GET`, `POST /v1/admin/users`, `GET`, `PATCH /v1/admin/users/{id}` | Searches, creates and edits users, including password resets and disabling |
+| `DELETE /v1/admin/users/{id}/picture`, `DELETE /v1/admin/users/{id}/login-block` | Removes a profile picture, or lets a user sign in again after too many failed tries |
 | `DELETE /v1/admin/reviews/{id}` | Removes a review |
 | `GET /v1/admin/ingest` | Kafka lag, counts per source and the number pending |
 | `GET /v1/admin/scrape-jobs` | Recent scrape jobs, with the releases found and any errors for each site |
 
-The admin interface is not designed yet. The API only has to make it possible.
+The admin pages of `music-web` use all of these.
 
 ## Spotify listening
 
