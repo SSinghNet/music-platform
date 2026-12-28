@@ -30,7 +30,7 @@ Design notes for `music-central`. Everything here is built.
 - Charts always use the year a release came out, not the year it was reviewed. A reissue counts in its own edition's year, not the original's. Albums have one chart, and tracks and singles share another. EPs and every other type are in the album chart.
 - Catalog data is fetched from `music-metadata` when an item is resolved. After that it changes only when the admin checks a release and applies an update, or edits it by hand. There is no scheduled refresh. An applied update overwrites hand edits.
 - `music-central` only consumes the scraper's events, and cannot start a scrape. It keeps the newest 500 scrape jobs with their results, so an admin can see when a site stops working.
-- The source, link, publish date and special label (such as Pitchfork's Best New Album) are kept only for releases from `new-music-agg`, and shown only on the new music page.
+- The source, link, publish date and special label (such as Pitchfork's Best New Album) are kept only for releases from `new-music-agg`, and shown on the new music page and on the release's own page. The owner asked for them on release pages too.
 - Every image served comes from `music-central`'s own S3. An image given by URL is fetched and uploaded to S3 first.
 - An item that `music-metadata` cannot match yet is stored as pending with its original text, hidden from the API, and retried about 3 times, 5 minutes apart. If it still does not match, it is escalated to an admin, who resolves it by hand, for example by choosing the MusicBrainz release. A migrated album's score, review and tags are attached to the release once it resolves.
 - An outage of `music-metadata` or MusicBrainz does not count as one of those retries. The item stays pending and is tried again until there is an answer.
@@ -90,7 +90,7 @@ There is no registration. The admin creates accounts and resets passwords. There
 | Endpoint | Purpose |
 | --- | --- |
 | `GET /v1/releases` | Filters: artist, tag, type, release date range, MusicBrainz ID. Sorting |
-| `GET /v1/releases/{id}` | Title, artists, dates, types, tags with their source, the shown cover, links, description, stats, tracks, and the other editions of the same release group |
+| `GET /v1/releases/{id}` | Title, artists, dates, types, tags with their source, the shown cover, links, description, stats, tracks, the other editions of the same release group, and every source that picked it up as new music, newest first, with its link, publish date and special label |
 | `GET /v1/artists` | Artists credited on a release in the catalog, by sort name. Artists credited only on a track of an album are left out, but search finds them |
 | `GET /v1/artists/{id}`, `GET /v1/artists/{id}/releases` | An artist and their releases in the catalog |
 | `GET /v1/tags`, `GET /v1/tags/{id}`, `GET /v1/tags/{id}/releases` | The tag set by name or number of releases, one tag, and releases with a tag |
