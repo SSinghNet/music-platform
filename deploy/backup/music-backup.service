@@ -1,0 +1,16 @@
+[Unit]
+Description=Back up the music database to S3
+Requires=docker.service
+Wants=network-online.target
+After=docker.service network-online.target
+StartLimitIntervalSec=6h
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/music-platform/backup.env
+ExecStart=/opt/music-platform/deploy/backup/backup.sh
+TimeoutStartSec=1h
+Restart=on-failure
+RestartSec=15min
+PrivateTmp=true

@@ -1,0 +1,213 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Image bucket, database backup bucket, their keys and the missed backup alert of music-platform
+
+Parameters:
+  BackupBucketName:
+    Type: String
+  ImageBucketName:
+    Type: String
+  WebOrigin:
+    Type: String
+    Default: https://music.ssingh.net
+  AlertEmail:
+    Type: String
+    NoEcho: true
+    AllowedPattern: "[^@ ]+@[^@ ]+"
+
+Resources:
+  BackupBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Ref BackupBucketName
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-backups
+            Status: Enabled
+            ExpirationInDays: 30
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 30
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+          - Id: remove-empty-delete-markers
+            Status: Enabled
+            ExpiredObjectDeleteMarker: true
+
+  BackupBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref BackupBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: OnlyHttps
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource:
+              - !GetAtt BackupBucket.Arn
+              - !Sub ${BackupBucket.Arn}/*
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+  ImageBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Ref ImageBucketName
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: false
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: false
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins:
+              - !Ref WebOrigin
+            AllowedMethods:
+              - PUT
+            AllowedHeaders:
+              - Content-Type
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-deleted-images
+            Status: Enabled
+            Prefix: images/
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 30
+          - Id: expire-deleted-uploads
+            Status: Enabled
+            Prefix: uploads/
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 1
+          - Id: remove-empty-delete-markers
+            Status: Enabled
+            ExpiredObjectDeleteMarker: true
+
+  ImageBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref ImageBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AnyoneCanSeeImages
+            Effect: Allow
+            Principal: "*"
+            Action: s3:GetObject
+            Resource: !Sub ${ImageBucket.Arn}/images/*
+
+  BackupUser:
+    Type: AWS::IAM::User
+    Properties:
+      ManagedPolicyArns:
+        - !Ref BackupPolicy
+
+  BackupPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      Description: Lets the server add database backups and report them
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AddBackups
+            Effect: Allow
+            Action: s3:PutObject
+            Resource: !Sub ${BackupBucket.Arn}/database/*
+          - Sid: ReportBackups
+            Effect: Allow
+            Action: cloudwatch:PutMetricData
+            Resource: "*"
+            Condition:
+              StringEquals:
+                cloudwatch:namespace: MusicPlatform
+
+  RestoreUser:
+    Type: AWS::IAM::User
+    Properties:
+      ManagedPolicyArns:
+        - !Ref RestorePolicy
+
+  RestorePolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      Description: Lets the owner read database backups and bring back deleted images
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: ListBackupsAndImages
+            Effect: Allow
+            Action:
+              - s3:ListBucket
+              - s3:ListBucketVersions
+            Resource:
+              - !GetAtt BackupBucket.Arn
+              - !GetAtt ImageBucket.Arn
+          - Sid: ReadBackups
+            Effect: Allow
+            Action:
+              - s3:GetObject
+              - s3:GetObjectVersion
+            Resource: !Sub ${BackupBucket.Arn}/database/*
+          - Sid: BringBackImages
+            Effect: Allow
+            Action:
+              - s3:GetObject
+              - s3:GetObjectVersion
+              - s3:PutObject
+            Resource: !Sub ${ImageBucket.Arn}/images/*
+
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AlertEmail
+
+  MissedBackupAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: No successful backup of the music database was reported in the last 26 hours
+      Namespace: MusicPlatform
+      MetricName: BackupSucceeded
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 26
+      DatapointsToAlarm: 26
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+Outputs:
+  BackupUserName:
+    Value: !Ref BackupUser
+  RestoreUserName:
+    Value: !Ref RestoreUser
+  AlarmName:
+    Value: !Ref MissedBackupAlarm

@@ -1,0 +1,59 @@
+name: music-backup-test
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: music
+      POSTGRES_PASSWORD: test-only
+      POSTGRES_DB: music
+    healthcheck:
+      test: pg_isready -U music -d music -h 127.0.0.1
+      interval: 1s
+      retries: 60
+
+  s3:
+    image: versity/versitygw:v1.12.0
+    environment:
+      ROOT_ACCESS_KEY: test
+      ROOT_SECRET_KEY: test-only
+      VGW_BACKEND: posix
+      VGW_BACKEND_ARG: /data
+      VGW_VERSIONING_DIR: /versions
+      VGW_HEALTH: /health
+    volumes:
+      - s3-data:/data
+    tmpfs:
+      - /versions
+    healthcheck:
+      test: wget -q -O /dev/null http://127.0.0.1:7070/health
+      interval: 1s
+      retries: 60
+
+  runner:
+    build: .
+    command: sleep infinity
+    init: true
+    environment:
+      COMPOSE_FILE: /platform/deploy/backup/test/compose.yaml
+      BACKUP_BUCKET: backups
+      IMAGE_BUCKET: pictures
+      BACKUP_LOCK: /tmp/backup.lock
+      TMPDIR: /work
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test-only
+      AWS_CONFIG_FILE: /platform/deploy/backup/test/aws.config
+      AWS_ENDPOINT_URL_S3: http://s3:7070
+      AWS_ENDPOINT_URL_CLOUDWATCH: http://127.0.0.1:9999
+      AWS_MAX_ATTEMPTS: 1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ../../..:/platform:ro
+      - s3-data:/s3:ro
+    tmpfs:
+      - /work
+      - /tiny:size=16k
+
+volumes:
+  s3-data:

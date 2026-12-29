@@ -152,7 +152,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Status: ready. The plan is in `docs/hosting.md`
 - Repos: this one, `music-central`
 - Done on 2026-12-29: limits on wrong guesses of the current password and on uploads (ADR 14 in `music-central`), memory limits and `GOMEMLIMIT` for the services, and a health check for `music-central` in Docker Compose.
-- What is left: limit failed logins by address, because anyone can now block a username with 10 wrong passwords. Back up Postgres every night to S3 and keep 30 days, and keep deleted images for 30 days.
+- What is left: limit failed logins by address, because anyone can now block a username with 10 wrong passwords. Turn on the nightly backups once the server and AWS account exist. The scripts and the AWS template are written and tested locally, not on AWS.
 
 ## 22. Smaller cover sizes
 
