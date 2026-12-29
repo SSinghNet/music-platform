@@ -156,9 +156,10 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 22. Smaller cover sizes
 
-- Status: tabled by the owner on 2026-12-28
+- Status: done, 2026-12-29, in `music-contracts` v0.19.0. Tabled on 2026-12-28, and taken up again by the owner after an audit found covers to be the main cause of slow pages
 - Repos: `music-central`, `music-contracts`, `music-web`
 - What: covers are stored once, at most 1200 pixels wide, but lists show them small. The first screen of releases loads about 2.5 MB of images. Store or make a small size too. ADR 6 in `music-central` chose one size, so change it first.
+- Result: a second copy of at most 640 pixels, see ADR 15 in `music-central`. Artist photos still have one size, about 210 KB each for the first 25.
 
 ## 23. Artist fields back to automatic, and compilations
 
@@ -186,3 +187,34 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - What: page numbers can be typed on phones, and listened releases, a user's lists, sessions and the reviews of a release go straight to a page too. `music-central` keeps links from lookups only if they are http or https.
 - Left as it is: a migration that queues every artist for a new lookup puts them ahead of new artists until the queue is empty. It happens once for each such migration.
 - Still to check: typing a page number on a real iPhone.
+
+## 27. Record labels
+
+- Status: in progress. The owner approved parts 1 to 3 on 2026-12-29
+- Repos: `music-contracts`, `music-central`, `music-web`. `music-metadata` only for label details
+- What: show the record label of a release, and add a section for labels like the one for artists, with a page for each label and its releases.
+- What is there already: `music-metadata` returns the labels of an edition, with their MusicBrainz ID, name and catalog number. `music-central` does not store them. In a sample of 16 releases in the catalog on 2026-12-29, 15 had at least one label.
+- Suggested parts, each useful alone:
+  1. Store and show. Tables for labels and the labels of a release, saved with the release. The release page names them, with links. A background pass looks up the existing releases again, slowly, because MusicBrainz allows about one request a second.
+  2. The section. `/labels` lists labels by name or number of releases, `/labels/{id}` shows a label's releases with the same filters and sorting as an artist, and search finds labels.
+  3. Admin. Correct the labels of a release, and keep that correction when metadata is fetched again.
+  4. Later, if wanted. Country, years, links and parent label from MusicBrainz, which needs a new lookup in `music-metadata`, and top labels in statistics.
+- Watch out for:
+  - Labels belong to a pressing, not an album. `music-metadata` picks one pressing, which can be a regional one. For OK Computer it is the Japanese one (ADR 2 there), so its label may not be the expected one.
+  - A release can have several labels, and can list one label more than once with different catalog numbers.
+  - MusicBrainz can have placeholder entries for releases without a label. Leave those out.
+  - New music already has a "Label" filter, for marks such as Best New Album. Call these "record labels" in the API, and rename that filter to "Highlights" in the app so the two are not confused.
+- Decided by the owner on 2026-12-29:
+  - Show every label of a release, each once.
+  - A sublabel is its own label, not grouped under its parent.
+  - Labels goes in the main menu next to Artists and Tags.
+  - Catalog numbers are not shown.
+  - The "Label" filter of new music becomes "Highlights".
+- Done when: the chosen parts are merged, the existing releases have been looked up again, and the docs describe them.
+
+## 28. Accessibility and speed of the web app
+
+- Status: done, 2026-12-29
+- Repos: `music-web`
+- What: fix what an audit against WCAG 2.2 A and AA found, and make pages show sooner: release headers from the card, loading on hover, buttons that change at once, new music groups that keep their place, marks alongside the release, and the Markdown code only with a review.
+- Still to check: a screen reader, a real phone, Safari and Firefox.
