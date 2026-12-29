@@ -20,10 +20,11 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 3. Recheck matching on fresh releases
 
-- Status: waiting until 2027-01-03
+- Status: waiting until the middle of January 2027, for more fresh releases
 - Repos: none changed unless the check finds problems
+- First check on 2026-12-29: all 8 releases published since 2026-12-20 matched correctly, but 8 is too few. 90% of 60 random releases that are not in the catalog matched. Two wrong matches were found, a soundtrack of another film and an EP in place of a DJ mix of the same title. Those, and three misses, are fixed in `music-metadata`, see ADR 4 there.
 - What: scrape releases published since 2026-12-20, run each through `MatchRelease` and check the matches by hand, especially imperfect or oddly dated ones. On 2026-12-20, 88% of 200 unseen releases matched, with no wrong matches found. Fix misses only with general rules, never one-off fixes.
-- Look at these misses from 2026-12-28 too. MusicBrainz lists each under a slightly different title: "Starr Girl" is "Starrgirl", "Ow 8" is "Ow ∞", "SOTC II" is "Standing on the Corner II", and "Sittin' With Blaze: A Tribute To Blaze Foley" is "Sittin’ With Blaze".
+- Still missed, because MusicBrainz has a different title: "Ow 8" is "Ow ∞" and "SOTC II" is "Standing on the Corner II".
 - Done when: the match rate and any wrong matches are reported, and any fixes are pushed with tests.
 
 ## 4. Define the music-central API
@@ -190,8 +191,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 27. Record labels
 
-- Status: parts 1 to 3 are done, 2026-12-29, in `music-contracts` v0.20.0. See ADR 16 in `music-central`. Part 4 waits for the owner
-- Not possible yet: renaming a label or merging two, such as one added by hand and the same one from MusicBrainz.
+- Status: done, 2026-12-29. Parts 1 to 3 are in `music-contracts` v0.20.0. Part 4, and renaming and merging labels, are in v0.21.0. See ADR 16 in `music-central`
 - Repos: `music-contracts`, `music-central`, `music-web`. `music-metadata` only for label details
 - What: show the record label of a release, and add a section for labels like the one for artists, with a page for each label and its releases.
 - What is there already: `music-metadata` returns the labels of an edition, with their MusicBrainz ID, name and catalog number. `music-central` does not store them. In a sample of 16 releases in the catalog on 2026-12-29, 15 had at least one label.
