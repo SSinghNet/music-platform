@@ -11,6 +11,7 @@ services:
     image: apache/kafka:4.1.0
     restart: unless-stopped
     logging: *logging
+    mem_limit: 768m
     ports:
       - "127.0.0.1:9092:9092"
     environment:
@@ -44,10 +45,12 @@ services:
     build: ./new-music-agg
     restart: unless-stopped
     logging: *logging
+    mem_limit: 128m
     ports:
       - "127.0.0.1:8080:8080"
     environment:
       KAFKA_BROKERS: kafka:19092
+      GOMEMLIMIT: 100MiB
     depends_on:
       kafka:
         condition: service_healthy
@@ -57,15 +60,19 @@ services:
     build: ./music-metadata
     restart: unless-stopped
     logging: *logging
+    mem_limit: 256m
     ports:
       - "127.0.0.1:8081:8081"
       - "127.0.0.1:9090:9090"
+    environment:
+      GOMEMLIMIT: 200MiB
     stop_grace_period: 20s
 
   postgres:
     image: postgres:18-alpine
     restart: unless-stopped
     logging: *logging
+    mem_limit: 512m
     ports:
       - "127.0.0.1:5432:5432"
     environment:
@@ -84,6 +91,7 @@ services:
     image: versity/versitygw:v1.12.0
     restart: unless-stopped
     logging: *logging
+    mem_limit: 256m
     ports:
       - "127.0.0.1:7070:7070"
     environment:
@@ -104,6 +112,7 @@ services:
     build: ./music-central
     restart: unless-stopped
     logging: *logging
+    mem_limit: 768m
     ports:
       - "127.0.0.1:8082:8082"
       - "127.0.0.1:9091:9091"
@@ -116,6 +125,7 @@ services:
       WEB_ORIGIN: ${WEB_ORIGIN:-}
       LEGACY_REVIEWER: ${LEGACY_REVIEWER:-}
       METADATA_ADDRESS: metadata:9090
+      GOMEMLIMIT: 600MiB
       SPOTIFY_CLIENT_ID: ${SPOTIFY_CLIENT_ID:-}
       SPOTIFY_CLIENT_SECRET: ${SPOTIFY_CLIENT_SECRET:-}
       SPOTIFY_REDIRECT_URI: ${SPOTIFY_REDIRECT_URI:-http://127.0.0.1:8000/callback}
@@ -136,19 +146,27 @@ services:
         condition: service_healthy
       metadata:
         condition: service_started
+    healthcheck:
+      test: ["CMD", "/app", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 1m
+      start_interval: 2s
     stop_grace_period: 20s
 
   web:
     build: ./music-web
     restart: unless-stopped
     logging: *logging
+    mem_limit: 128m
     ports:
       - "127.0.0.1:8000:8080"
     environment:
       API_UPSTREAM: http://central:8082
     depends_on:
       central:
-        condition: service_started
+        condition: service_healthy
 
 volumes:
   kafka-data:
