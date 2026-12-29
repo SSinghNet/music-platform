@@ -219,3 +219,11 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Repos: `music-web`
 - What: fix what an audit against WCAG 2.2 A and AA found, and make pages show sooner: release headers from the card, loading on hover, buttons that change at once, new music groups that keep their place, marks alongside the release, and the Markdown code only with a review.
 - Still to check: a screen reader, a real phone, Safari and Firefox.
+
+## 29. Steady loading, navigation and label descriptions
+
+- Status: done, 2026-12-29
+- Repos: `music-contracts` (v0.22.0), `music-metadata`, `music-central`, `music-web`
+- What: placeholders in the shape of the content so nothing moves while a page loads, one row of tabs for your own pages, links to each kind of search result, and a description from Wikipedia on label pages.
+- Limits: a label without a Wikidata link in MusicBrainz has no description. On 2026-12-29 that was 232 of 454 labels.
+- Still to check: a screen reader, a real phone, Safari and Firefox.
