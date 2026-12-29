@@ -81,7 +81,6 @@ JSON under `/v1`. Defined in `music.central.v1` in `music-contracts`, served wit
 | `GET`, `PATCH /v1/me` | Your profile |
 | `POST /v1/me/password` | Changes your password |
 | `GET /v1/me/sessions`, `DELETE /v1/me/sessions/{id}`, `POST /v1/me/sessions/end-others` | Your sessions with their start and last use, and ending one or all others. The device and place are not recorded. See ADR 11 in `music-central` |
-| `GET /v1/me/export?kind=` | Your reviews, listened releases or lists as CSV |
 | `PUT`, `DELETE /v1/me/picture` | Sets your profile picture from an upload, or removes it |
 | `POST /v1/uploads` | Returns a presigned S3 URL to upload an image to, for a profile picture or a cover |
 
