@@ -59,7 +59,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 7. Daily scrape cron
 
-- Status: blocked until hosting is chosen
+- Status: waiting until the server is set up, see `docs/hosting.md`
 - What: call `POST /scrape?pages=N` on `new-music-agg` once a day.
 
 ## 8. Show what a user is playing on Spotify
@@ -84,8 +84,8 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 11. Choose image storage
 
-- Status: blocked until hosting is chosen
-- What: pick an S3-compatible provider, create the bucket and set the image variables listed in the `music-central` README.
+- Status: AWS S3 chosen by the owner on 2026-12-29. Waiting until the bucket is created, see `docs/hosting.md`
+- What: create the bucket and set the image variables listed in the `music-central` README.
 
 ## 12. Fix the backend audit findings
 
@@ -149,10 +149,10 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 21. Prepare the platform for a server
 
-- Status: blocked until hosting is set up
+- Status: ready. The plan is in `docs/hosting.md`
 - Repos: this one, `music-central`
 - Done on 2026-12-29: limits on wrong guesses of the current password and on uploads (ADR 14 in `music-central`), memory limits and `GOMEMLIMIT` for the services, and a health check for `music-central` in Docker Compose.
-- What is left: limit failed logins by address, because anyone can now block a username with 10 wrong passwords. Back up Postgres and the images.
+- What is left: limit failed logins by address, because anyone can now block a username with 10 wrong passwords. Back up Postgres every night to S3 and keep 30 days, and keep deleted images for 30 days.
 
 ## 22. Smaller cover sizes
 
