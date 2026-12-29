@@ -190,7 +190,8 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 27. Record labels
 
-- Status: in progress. The owner approved parts 1 to 3 on 2026-12-29
+- Status: parts 1 to 3 are done, 2026-12-29, in `music-contracts` v0.20.0. See ADR 16 in `music-central`. Part 4 waits for the owner
+- Not possible yet: renaming a label or merging two, such as one added by hand and the same one from MusicBrainz.
 - Repos: `music-contracts`, `music-central`, `music-web`. `music-metadata` only for label details
 - What: show the record label of a release, and add a section for labels like the one for artists, with a page for each label and its releases.
 - What is there already: `music-metadata` returns the labels of an edition, with their MusicBrainz ID, name and catalog number. `music-central` does not store them. In a sample of 16 releases in the catalog on 2026-12-29, 15 had at least one label.
