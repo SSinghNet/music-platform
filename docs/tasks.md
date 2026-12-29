@@ -203,9 +203,9 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
   - A release can have several labels, and can list one label more than once with different catalog numbers.
   - MusicBrainz can have placeholder entries for releases without a label. Leave those out.
   - New music already has a "Label" filter, for marks such as Best New Album. Call these "record labels" in the API, and rename that filter in the app so the two are not confused.
-- Questions for the owner:
-  - Show every label of a release, or only the first?
-  - Is a sublabel its own label, or grouped under its parent?
-  - Does Labels go in the main menu next to Artists and Tags?
-  - Show the catalog number?
+- Decided by the owner on 2026-12-29:
+  - Show every label of a release, each once.
+  - A sublabel is its own label, not grouped under its parent.
+  - Labels goes in the main menu next to Artists and Tags.
+  - Catalog numbers are not shown.
 - Done when: the chosen parts are merged, the existing releases have been looked up again, and the docs describe them.
