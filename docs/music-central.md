@@ -13,7 +13,7 @@ Design notes for `music-central`. Everything here is built.
 - Images come from what `music-metadata` returns, such as cover art URLs. Images in the old site's S3 bucket are not used.
 - Cover images are copied into `music-central`'s own S3, not linked to the Cover Art Archive. Its URLs redirect to archive.org and took a median of 2 seconds in a test of 150 releases on 2026-12-20, up to about 8.
 - A cover URL returning 404 means no cover has been uploaded yet. It happened for 4 of the 150, all released in 2025 or 2026. Try again later, about 3 times, 5 minutes apart. Retry a 429 after a pause.
-- A release has the record labels of its edition, and a track those of its release group. An admin can correct them. See ADR 16 in `music-central`.
+- A release has the record labels of its edition, and a track those of its release group. An admin can correct them, and rename or merge labels. Labels have a country, years, links and owners from MusicBrainz. See ADR 16 in `music-central`.
 - Each cover also has a copy of at most 640 pixels, for cards and lists. See ADR 15 in `music-central`.
 - A release can have several covers, for example one from the Cover Art Archive and one an admin added. The one shown is marked by a flag on its row.
 - One copy of each image is stored, at most 1200 pixels on its longest side. See ADR 6 in `music-central`.
@@ -97,6 +97,7 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `GET /v1/artists` | Artists credited on a release in the catalog, by sort name. Artists credited only on a track of an album are left out, but search finds them |
 | `GET /v1/artists/{id}`, `GET /v1/artists/{id}/releases` | An artist and their releases in the catalog |
 | `GET /v1/tags`, `GET /v1/tags/{id}`, `GET /v1/tags/{id}/releases` | The tag set by name or number of releases, one tag, and releases with a tag |
+| `GET /v1/record-labels`, `GET /v1/record-labels/{id}`, `GET /v1/record-labels/{id}/releases` | The record labels by name or number of releases, one label with its details, and its releases. The ID of a merged label leads to the one it was merged into |
 | `GET /v1/search?q=` | Releases, artists, tags and lists in the catalog |
 | `GET /v1/new-music` | Releases from `new-music-agg`, newest first, with their source, link, publish date and special label. Filters: source, special label, type, date |
 | `GET /v1/new-music/filters` | The sources and special labels that new music in the catalog has, to offer as filters |
@@ -122,7 +123,7 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `/v1/lists`, `/v1/lists/{id}` | Create, read, update and delete lists |
 | `/v1/lists/{id}/items` | Add, remove and reorder releases in a list |
 | `GET /v1/users/{id}/lists` | A user's lists |
-| `GET /v1/users/{id}/statistics?year=` | Counts, averages, score ranges, months, decades, top tags and artists, and the highest and lowest reviews, for all time or one year. From reviews only, because listened marks are private |
+| `GET /v1/users/{id}/statistics?year=` | Counts, averages, score ranges, months, decades, top tags, labels and artists, and the highest and lowest reviews, for all time or one year. From reviews only, because listened marks are private |
 | `PUT`, `DELETE`, `GET /v1/me/following/{user_id}` | Follows or unfollows a user, and whether you follow each other |
 | `GET /v1/users/{id}/following`, `GET /v1/users/{id}/followers` | Who a user follows, and who follows them. Public |
 | `GET /v1/me/feed` | Reviews and lists by the users you follow, newest first. See ADR 12 in `music-central` |
@@ -154,6 +155,7 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `POST /v1/admin/releases/{id}/rematch` | Fixes a wrong match by moving its mentions, reviews and list entries to the right release |
 | `POST /v1/admin/releases/{id}/tags`, `DELETE /v1/admin/releases/{id}/tags/{tag_id}` | Adds or removes a tag |
 | `PATCH`, `DELETE /v1/admin/tags/{id}`, `POST /v1/admin/tags/{id}/merge` | Renames, deletes or merges tags |
+| `PATCH /v1/admin/record-labels/{id}`, `POST /v1/admin/record-labels/{id}/merge` | Renames or merges record labels. An empty name brings back the one from MusicBrainz |
 | `GET /v1/admin/releases/{id}/covers` | All covers of a release |
 | `POST /v1/admin/releases/{id}/covers` | Adds a cover, either from a presigned S3 upload or from a URL that `music-central` fetches into S3 |
 | `PUT /v1/admin/releases/{id}/covers/{cover_id}/shown` | Sets the flag for the shown cover |
