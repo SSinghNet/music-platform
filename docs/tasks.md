@@ -156,9 +156,10 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 22. Smaller cover sizes
 
-- Status: tabled by the owner on 2026-12-28
+- Status: done, 2026-12-29, in `music-contracts` v0.19.0. Tabled on 2026-12-28, and taken up again by the owner after an audit found covers to be the main cause of slow pages
 - Repos: `music-central`, `music-contracts`, `music-web`
 - What: covers are stored once, at most 1200 pixels wide, but lists show them small. The first screen of releases loads about 2.5 MB of images. Store or make a small size too. ADR 6 in `music-central` chose one size, so change it first.
+- Result: a second copy of at most 640 pixels, see ADR 15 in `music-central`. Artist photos still have one size, about 210 KB each for the first 25.
 
 ## 23. Artist fields back to automatic, and compilations
 
@@ -189,7 +190,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 27. Record labels
 
-- Status: waiting for smaller covers and the web speed improvements to be merged. The owner approved building it after that, on 2026-12-29
+- Status: in progress. The owner approved parts 1 to 3 on 2026-12-29
 - Repos: `music-contracts`, `music-central`, `music-web`. `music-metadata` only for label details
 - What: show the record label of a release, and add a section for labels like the one for artists, with a page for each label and its releases.
 - What is there already: `music-metadata` returns the labels of an edition, with their MusicBrainz ID, name and catalog number. `music-central` does not store them. In a sample of 16 releases in the catalog on 2026-12-29, 15 had at least one label.
@@ -210,3 +211,10 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
   - Catalog numbers are not shown.
   - The "Label" filter of new music becomes "Highlights".
 - Done when: the chosen parts are merged, the existing releases have been looked up again, and the docs describe them.
+
+## 28. Accessibility and speed of the web app
+
+- Status: done, 2026-12-29
+- Repos: `music-web`
+- What: fix what an audit against WCAG 2.2 A and AA found, and make pages show sooner: release headers from the card, loading on hover, buttons that change at once, new music groups that keep their place, marks alongside the release, and the Markdown code only with a review.
+- Still to check: a screen reader, a real phone, Safari and Firefox.

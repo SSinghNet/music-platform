@@ -13,6 +13,7 @@ Design notes for `music-central`. Everything here is built.
 - Images come from what `music-metadata` returns, such as cover art URLs. Images in the old site's S3 bucket are not used.
 - Cover images are copied into `music-central`'s own S3, not linked to the Cover Art Archive. Its URLs redirect to archive.org and took a median of 2 seconds in a test of 150 releases on 2026-12-20, up to about 8.
 - A cover URL returning 404 means no cover has been uploaded yet. It happened for 4 of the 150, all released in 2025 or 2026. Try again later, about 3 times, 5 minutes apart. Retry a 429 after a pause.
+- Each cover also has a copy of at most 640 pixels, for cards and lists. See ADR 15 in `music-central`.
 - A release can have several covers, for example one from the Cover Art Archive and one an admin added. The one shown is marked by a flag on its row.
 - One copy of each image is stored, at most 1200 pixels on its longest side. See ADR 6 in `music-central`.
 - An outage does not count as one of the retries for a cover.
