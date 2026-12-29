@@ -189,7 +189,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 27. Record labels
 
-- Status: waiting for the owner to start it. Planned on 2026-12-29
+- Status: waiting for smaller covers and the web speed improvements to be merged. The owner approved building it after that, on 2026-12-29
 - Repos: `music-contracts`, `music-central`, `music-web`. `music-metadata` only for label details
 - What: show the record label of a release, and add a section for labels like the one for artists, with a page for each label and its releases.
 - What is there already: `music-metadata` returns the labels of an edition, with their MusicBrainz ID, name and catalog number. `music-central` does not store them. In a sample of 16 releases in the catalog on 2026-12-29, 15 had at least one label.
@@ -202,10 +202,11 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
   - Labels belong to a pressing, not an album. `music-metadata` picks one pressing, which can be a regional one. For OK Computer it is the Japanese one (ADR 2 there), so its label may not be the expected one.
   - A release can have several labels, and can list one label more than once with different catalog numbers.
   - MusicBrainz can have placeholder entries for releases without a label. Leave those out.
-  - New music already has a "Label" filter, for marks such as Best New Album. Call these "record labels" in the API, and rename that filter in the app so the two are not confused.
+  - New music already has a "Label" filter, for marks such as Best New Album. Call these "record labels" in the API, and rename that filter to "Highlights" in the app so the two are not confused.
 - Decided by the owner on 2026-12-29:
   - Show every label of a release, each once.
   - A sublabel is its own label, not grouped under its parent.
   - Labels goes in the main menu next to Artists and Tags.
   - Catalog numbers are not shown.
+  - The "Label" filter of new music becomes "Highlights".
 - Done when: the chosen parts are merged, the existing releases have been looked up again, and the docs describe them.
