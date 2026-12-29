@@ -79,10 +79,10 @@ JSON under `/v1`. Defined in `music.central.v1` in `music-contracts`, served wit
 | `POST /v1/auth/refresh` | Swaps a refresh token for new tokens |
 | `POST /v1/auth/logout` | Revokes the refresh token |
 | `GET`, `PATCH /v1/me` | Your profile |
-| `POST /v1/me/password` | Changes your password |
+| `POST /v1/me/password` | Changes your password. 10 attempts in 15 minutes |
 | `GET /v1/me/sessions`, `DELETE /v1/me/sessions/{id}`, `POST /v1/me/sessions/end-others` | Your sessions with their start and last use, and ending one or all others. The device and place are not recorded. See ADR 11 in `music-central` |
 | `PUT`, `DELETE /v1/me/picture` | Sets your profile picture from an upload, or removes it |
-| `POST /v1/uploads` | Returns a presigned S3 URL to upload an image to, for a profile picture or a cover |
+| `POST /v1/uploads` | Returns a presigned S3 URL to upload an image to, for a profile picture or a cover. 20 an hour, without a limit for admins |
 
 There is no registration. The admin creates accounts and resets passwords. There is no email.
 

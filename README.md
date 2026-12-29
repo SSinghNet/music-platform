@@ -40,6 +40,8 @@ Set `LEGACY_REVIEWER` to the username that owns the reviews from the old site be
 
 On a server, make only `web` reachable from outside. The scraper, `music-metadata`, Kafka, Postgres and the gRPC ports have no sign-in or use the local passwords, so keep them on this computer's address. Set your own `JWT_SECRET`, `POSTGRES_PASSWORD` (letters and digits, because it goes into an address), `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` in `.env`, and set `INSECURE_COOKIES=false`. `music-central` then refuses to start with the public `JWT_SECRET`. If the web app is served from another address than the API, set `WEB_ORIGIN` to the web app's.
 
+Every container has a memory limit in `docker-compose.yml`, about 2.8 GB in total. `central` needs the most when it converts a large image. Three images of 25 million pixels took it to about 620 MB on 2026-12-29. If you change a limit of a Go service, change its `GOMEMLIMIT` too, and keep it lower.
+
 To run a service outside Docker, start only Kafka. It listens on `localhost:9092` for the host and `kafka:19092` for other containers.
 
 ```sh

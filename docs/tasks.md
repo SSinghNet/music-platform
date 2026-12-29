@@ -151,7 +151,8 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 - Status: blocked until hosting is set up
 - Repos: this one, `music-central`
-- What: limit failed logins by address, because anyone can now block a username with 10 wrong passwords. Limit wrong guesses of the current password when changing it, and uploads for each user. Set memory limits and `GOMEMLIMIT`. Add a health check for `music-central` to Docker Compose. Back up Postgres and the images.
+- Done on 2026-12-29: limits on wrong guesses of the current password and on uploads (ADR 14 in `music-central`), memory limits and `GOMEMLIMIT` for the services, and a health check for `music-central` in Docker Compose.
+- What is left: limit failed logins by address, because anyone can now block a username with 10 wrong passwords. Back up Postgres and the images.
 
 ## 22. Smaller cover sizes
 
