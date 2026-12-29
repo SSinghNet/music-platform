@@ -145,12 +145,13 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Status: done, 2026-12-27, in `music-contracts` v0.13.0
 - Repos: `music-contracts`, `music-central`, `music-web`
 - What: statistics for each user, a year in review, following users, a feed of what they review and list, and a CSV export of your own data. Listened marks stay private.
+- Later: the owner had the export removed on 2026-12-29. `ExportMyData` stays in `music-contracts`, because published packages get no breaking changes, and answers 501.
 
 ## 21. Prepare the platform for a server
 
 - Status: blocked until hosting is set up
 - Repos: this one, `music-central`
-- What: limit failed logins by address, because anyone can now block a username with 10 wrong passwords. Limit wrong guesses of the current password when changing it, and uploads for each user. Set memory limits and `GOMEMLIMIT`, since a large export needs about 900 MB. Add a health check for `music-central` to Docker Compose. Back up Postgres and the images.
+- What: limit failed logins by address, because anyone can now block a username with 10 wrong passwords. Limit wrong guesses of the current password when changing it, and uploads for each user. Set memory limits and `GOMEMLIMIT`. Add a health check for `music-central` to Docker Compose. Back up Postgres and the images.
 
 ## 22. Smaller cover sizes
 
