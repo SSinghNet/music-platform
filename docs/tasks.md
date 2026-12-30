@@ -258,3 +258,32 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Fixed: closing a dialog lost the place in the page, because Safari does not focus a clicked button (ADR 6 in `music-web`). A tapped page number was added to instead of replaced.
 - CI now runs the phone tests and some dialog tests in WebKit as an iPhone.
 - Still to check, by the owner: a real iPhone, Cmd+Z after Bold and moving with Tab in the real Safari, and a screen reader.
+
+## 34. Load test
+
+- Status: not finished. The `music-central` fixes are released on 2026-12-30. The `music-metadata` fixes are still to come
+- Repos: `music-central`, `music-metadata`
+- What: scrape many pages, load the API while they are imported, and fix what is too slow or fails. Everything ran on the owner's Mac, so the numbers compare versions and say little about a server.
+- Scrape on 2026-12-30: 10 pages of each site published 3,065 releases without errors.
+- API and web app, with a mix of pages, searches, covers and files through the web app, while the import ran:
+
+  | Requests at a time | Requests a second | Half took less than | 95% took less than |
+  | --- | --- | --- | --- |
+  | 1 | 117 | 9 ms | 17 ms |
+  | 5 | 344 | 15 ms | 29 ms |
+  | 20 | 727 | 25 ms | 65 ms |
+  | 100 | 774 | 116 ms | 434 ms |
+  | 400 | 808 | 415 ms | 1.7 s |
+  | 700 | 786 | 559 ms | 2.7 s |
+
+  Past about 20 at a time, answers mostly took longer and few more were given. No container ran out of memory. Postgres used the most processor time, about 5 cores, and `music-central` 3 to 4.
+- Import, before the fixes: 191 messages in 47 minutes, about 4 a minute. The requests to MusicBrainz set the pace.
+- Fixed in `music-central`:
+  - Lookups by ID reuse their query plans, on their own connections. With 755 releases, the API answered about 780 requests a second instead of 700 with 20 at a time, and 730 instead of 600 with 50 at a time. Postgres used 5.6 ms of processor time for each instead of 8.2 ms. Up to 24 connections are used instead of 16. See ADR 19 there.
+  - With 50,000 releases, lists and searches take most of the time, and the gain was too small to measure.
+  - After the match, a release that is already saved is not fetched again. See ADR 3 there.
+- Fixed in `music-metadata`: to be filled in when it is released.
+- Import, after the fixes: to be measured when both are released.
+- What remains:
+  - The capacity of the real server. Nothing was measured there, so repeat the load test on it before relying on any of these numbers.
+  - An alarm for the burst capacity of the Lightsail server. When it is used up, the server gets much slower, and long imports could use it up.
