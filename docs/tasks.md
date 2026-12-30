@@ -261,7 +261,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 34. Load test
 
-- Status: not finished. The fixes in `music-central` and `music-metadata` are released and measured, 2026-12-30. The connection finding below is open
+- Status: not finished. The fixes in `music-central` and `music-metadata` are released and measured, 2026-12-30. The rest needs the owner or the server
 - Repos: `music-central`, `music-metadata`, `music-web`
 - What: scrape many pages, load the API while they are imported, and fix what is too slow or fails. Everything ran on the owner's Mac, so the numbers compare versions and say little about a server.
 - Scrape on 2026-12-30: 10 pages of each site published 3,065 releases without errors.
@@ -294,19 +294,17 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
   The load on MusicBrainz changes over the day, and other work ran on the Mac in the first period, so not all of the gain comes from the fixes. In the last period, 183 messages were read in 36 minutes, about 306 an hour, and 41 retries were done as well.
 - MusicBrainz refused 409 of 1,269 requests after the fixes, 32%. Before, it was about 60%, estimated from the size of the packets.
-  - 366 refusals named the limit `global`, which all clients share. 43 named `search`. ADR 10 takes any limit other than `global` as a sign that we send too many. Whether that is true for `search` is not known.
+  - 366 refusals named the limit `global`, which all clients share. 43 named `search`, which is shared too. Neither means that we send too many. See ADR 10 there.
 - ADR 10 also has losses. In its simulation, an import with pauses is up to about a sixth slower when the shared budget lasts about 1.2 seconds or more. One lookup alone can wait up to 15 seconds instead of 11.
 - Queue delays after the fixes: up to 30 artist details waited, the oldest for about 5 and a half minutes, while the 41 retries were done. Covers waited up to 20 seconds and label details up to 58. Release details, labels of releases and small covers did not wait.
 - Restarts: no message was lost. While `music-metadata` restarted, 41 messages could not be looked up. They became pending items, due again after 5 minutes, without using up a retry. See ADR 3 in `music-central`.
-- Connections, open:
-  - The Apache of the `web` container opens a new connection to the API for every call. It opened about 23,170 for 23,148 calls, because of `disablereuse=on`. No reason for that setting is recorded. After the test, up to 9,144 closed connections were still held in the `central` container.
+- Connections:
+  - The Apache of the `web` container opens a new connection to the API for every call. It opened about 23,170 for 23,148 calls, because of `disablereuse=on`. No reason for that setting is recorded. It stays, because nothing failed, and a reused connection could keep the old address of the API after its container is replaced. That was not tested. After the test, up to 9,144 closed connections were still held in the `central` container.
   - The local S3 server, versitygw, answers with `Connection: close`, so every cover opens a new one: about 8,000 for 7,959 covers.
   - Neither container is used in production. How Caddy and AWS S3 behave there was not measured.
   - `music-central` opened about 40 connections in all during that minute, so its S3 client was not a problem. An import with many covers at the same time was not tested.
   - The Mac held at most 6,372 closed connections in the test. Earlier that day it held about 20,000 and ran out of ports. Those went to random local ports, not to our services. Test servers use such ports, but the program was not identified.
 - What remains:
-  - Decide whether Apache should reuse its connections to the API.
-  - Find out what the limit `search` of MusicBrainz means.
   - Try the pending releases again that the new rules should match, by the owner in the admin dashboard: "The Montreux Years", "VOLUMES: ONE", "American Football (LP4)", "CIANI/ORKEST", "Deuce" and "Starr Girl".
   - The capacity of the real server. Nothing was measured there, so repeat the load test on it before relying on any of these numbers.
   - An alarm for the burst capacity of the Lightsail server. When it is used up, the server gets much slower, and long imports could use it up.
