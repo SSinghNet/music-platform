@@ -245,10 +245,9 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 32. XXL and its robots.txt
 
-- Status: blocked on a decision by the owner
+- Status: done. The owner decided on 2026-12-30 to keep XXL as it is
 - Repos: `new-music-agg`
 - What: the `robots.txt` of XXL disallows `/rest/*` for every crawler, checked on 2026-12-30. The XXL scraper reads its list of songs from an address under `/rest/`.
-- To decide: keep it as it is, read the songs from a page that is allowed, or drop XXL as a source.
 
 ## 33. Safari and Firefox
 
