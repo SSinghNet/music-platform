@@ -150,10 +150,11 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 21. Prepare the platform for a server
 
-- Status: ready. The plan is in `docs/hosting.md`
+- Status: waiting on the AWS account and server. The plan is in `docs/hosting.md`
 - Repos: this one, `music-central`
 - Done on 2026-12-29: limits on wrong guesses of the current password and on uploads (ADR 14 in `music-central`), memory limits and `GOMEMLIMIT` for the services, and a health check for `music-central` in Docker Compose.
-- What is left: limit failed logins by address, because anyone can now block a username with 10 wrong passwords. Turn on the nightly backups once the server and AWS account exist. The scripts and the AWS template are written and tested locally, not on AWS.
+- Done on 2026-12-30: the production Compose file with HTTPS at `musicapi.ssingh.net`, a limit on failed logins by address (ADR 17 in `music-central`), and a key for the image bucket in the AWS template.
+- What is left: turn on the nightly backups once the server and AWS account exist. The scripts and the AWS template are written and tested locally, not on AWS.
 
 ## 22. Smaller cover sizes
 
@@ -227,3 +228,10 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - What: placeholders in the shape of the content so nothing moves while a page loads, one row of tabs for your own pages, links to each kind of search result, and a description from Wikipedia on label pages.
 - Limits: a label without a Wikidata link in MusicBrainz has no description. On 2026-12-29 that was 232 of 454 labels.
 - Still to check: a screen reader, a real phone, Safari and Firefox.
+
+## 30. Background queues on the admin page
+
+- Status: done, 2026-12-30, in `music-contracts` v0.23.0
+- Repos: `music-contracts`, `music-central`, `music-web`
+- What: the admin page shows what is done, waiting and retrying for artist details, labels of releases, label details, covers, small covers and artist photos, and when the next try is.
+- Limits: a small cover or artist photo that fails for good is not tried again and counts as done. The error is only in the log.

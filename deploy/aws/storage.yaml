@@ -119,6 +119,33 @@ Resources:
             Action: s3:GetObject
             Resource: !Sub ${ImageBucket.Arn}/images/*
 
+  ImageUser:
+    Type: AWS::IAM::User
+    Properties:
+      ManagedPolicyArns:
+        - !Ref ImagePolicy
+
+  ImagePolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      Description: Lets music-central store, read and delete images
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: ListImages
+            Effect: Allow
+            Action: s3:ListBucket
+            Resource: !GetAtt ImageBucket.Arn
+          - Sid: StoreImages
+            Effect: Allow
+            Action:
+              - s3:GetObject
+              - s3:PutObject
+              - s3:DeleteObject
+            Resource:
+              - !Sub ${ImageBucket.Arn}/images/*
+              - !Sub ${ImageBucket.Arn}/uploads/*
+
   BackupUser:
     Type: AWS::IAM::User
     Properties:
@@ -205,6 +232,8 @@ Resources:
         - !Ref AlertTopic
 
 Outputs:
+  ImageUserName:
+    Value: !Ref ImageUser
   BackupUserName:
     Value: !Ref BackupUser
   RestoreUserName:

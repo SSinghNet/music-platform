@@ -1,0 +1,13 @@
+{
+	auto_https disable_redirects
+}
+
+{$API_HOST} {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+	encode zstd gzip
+	reverse_proxy central:8082
+}
