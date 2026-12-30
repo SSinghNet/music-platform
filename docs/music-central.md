@@ -18,6 +18,7 @@ Design notes for `music-central`. Everything here is built.
 - A release can have several covers, for example one from the Cover Art Archive and one an admin added. The one shown is marked by a flag on its row.
 - One copy of each image is stored, at most 1200 pixels on its longest side. See ADR 6 in `music-central`.
 - An outage does not count as one of the retries for a cover.
+- An artist photo, small cover or lookup that fails for good is kept with its error until an admin retries it. See ADR 18 in `music-central`.
 - Artist photos come from Wikimedia Commons, through `music-metadata`, with the author and license. Apps must show that credit with the photo on the artist's page, and link other uses of the photo to it.
 - A release with no cover after the retries is flagged so an admin can find it. An admin can add a cover by hand.
 - Only one user exists in practice, but the data model supports any number of users.
@@ -30,7 +31,7 @@ Design notes for `music-central`. Everything here is built.
 - A user has at most one review per release, with a score from 0 to 100 and text. The score is required. The text is Markdown.
 - A profile has a username, a display name, a profile picture and a bio. Users log in with the username.
 - Charts always use the year a release came out, not the year it was reviewed. A reissue counts in its own edition's year, not the original's. Albums have one chart, and tracks and singles share another. EPs and every other type are in the album chart.
-- Catalog data is fetched from `music-metadata` when an item is resolved. After that it changes only when the admin checks a release and applies an update, or edits it by hand. There is no scheduled refresh. An applied update overwrites hand edits.
+- Catalog data is fetched from `music-metadata` when an item is resolved. After that it changes only when the admin checks a release and applies an update, or edits it by hand. There is no scheduled refresh, except that an album saved while Wikipedia or ListenBrainz was unavailable is looked up again until its description and listening counts are complete. An applied update overwrites hand edits.
 - `music-central` only consumes the scraper's events, and cannot start a scrape. It keeps the newest 500 scrape jobs with their results, so an admin can see when a site stops working.
 - The source, link, publish date and special label (such as Pitchfork's Best New Album) are kept only for releases from `new-music-agg`, and shown on the new music page and on the release's own page. The owner asked for them on release pages too.
 - Every image served comes from `music-central`'s own S3. An image given by URL is fetched and uploaded to S3 first.
@@ -163,7 +164,9 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `GET`, `POST /v1/admin/users`, `GET`, `PATCH /v1/admin/users/{id}` | Searches, creates and edits users, including password resets and disabling |
 | `DELETE /v1/admin/users/{id}/picture`, `DELETE /v1/admin/users/{id}/login-block` | Removes a profile picture, or lets a user sign in again after too many failed tries |
 | `DELETE /v1/admin/reviews/{id}` | Removes a review |
-| `GET /v1/admin/ingest` | Kafka lag, counts per source, the number pending, and what is done and waiting in each background queue |
+| `GET /v1/admin/ingest` | Kafka lag, counts per source, the number pending, and what is done, waiting, retrying and failed in each background queue |
+| `GET /v1/admin/queue-failures?kind=` | What failed for good in one background queue, with the error. Failed covers are pending items, and link to them |
+| `POST /v1/admin/queue-failures/retry` | Tries up to 100 failures of one queue again, or all of them |
 | `GET /v1/admin/scrape-jobs` | Recent scrape jobs, with the releases found and any errors for each site |
 
 The admin pages of `music-web` use all of these.

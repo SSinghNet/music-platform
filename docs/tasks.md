@@ -234,4 +234,18 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Status: done, 2026-12-30, in `music-contracts` v0.23.0
 - Repos: `music-contracts`, `music-central`, `music-web`
 - What: the admin page shows what is done, waiting and retrying for artist details, labels of releases, label details, covers, small covers and artist photos, and when the next try is.
-- Limits: a small cover or artist photo that fails for good is not tried again and counts as done. The error is only in the log.
+- Later: small covers and artist photos that fail for good counted as done at first. Since task 31 they are shown as failed.
+
+## 31. Failures and retries of background work
+
+- Status: done, 2026-12-30, in `music-contracts` v0.24.0. See ADR 18 in `music-central`
+- Repos: `music-contracts`, `music-central`, `music-web`
+- What: the admin page counts what failed for good in each background queue, lists it with the error, and can try one or all of it again. A lookup of something MusicBrainz does not have stops instead of repeating every hour. Retries of covers and artist photos ask for the address again. Albums saved while Wikipedia or ListenBrainz was unavailable are completed later.
+- Limits: albums saved incomplete before this cannot be recognised, because they look the same as albums that have no description or listening counts. An admin can fill them in with the metadata comparison.
+
+## 32. XXL and its robots.txt
+
+- Status: blocked on a decision by the owner
+- Repos: `new-music-agg`
+- What: the `robots.txt` of XXL disallows `/rest/*` for every crawler, checked on 2026-12-30. The XXL scraper reads its list of songs from an address under `/rest/`.
+- To decide: keep it as it is, read the songs from a page that is allowed, or drop XXL as a source.
