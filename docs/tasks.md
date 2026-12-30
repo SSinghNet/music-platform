@@ -188,7 +188,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Repos: `music-central`, `music-web`
 - What: page numbers can be typed on phones, and listened releases, a user's lists, sessions and the reviews of a release go straight to a page too. `music-central` keeps links from lookups only if they are http or https.
 - Left as it is: a migration that queues every artist for a new lookup puts them ahead of new artists until the queue is empty. It happens once for each such migration.
-- Still to check: typing a page number on a real iPhone.
+- Still to check: typing a page number on a real iPhone. It was wrong in the engine of Safari and is fixed, see task 33.
 
 ## 27. Record labels
 
@@ -219,7 +219,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Status: done, 2026-12-29
 - Repos: `music-web`
 - What: fix what an audit against WCAG 2.2 A and AA found, and make pages show sooner: release headers from the card, loading on hover, buttons that change at once, new music groups that keep their place, marks alongside the release, and the Markdown code only with a review.
-- Still to check: a screen reader, a real phone, Safari and Firefox.
+- Checked in Firefox and the engine of Safari on 2026-12-30, see task 33, which lists what is still to check.
 
 ## 29. Steady loading, navigation and label descriptions
 
@@ -227,7 +227,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Repos: `music-contracts` (v0.22.0), `music-metadata`, `music-central`, `music-web`
 - What: placeholders in the shape of the content so nothing moves while a page loads, one row of tabs for your own pages, links to each kind of search result, and a description from Wikipedia on label pages.
 - Limits: a label without a Wikidata link in MusicBrainz has no description. On 2026-12-29 that was 232 of 454 labels.
-- Still to check: a screen reader, a real phone, Safari and Firefox.
+- Checked in Firefox and the engine of Safari on 2026-12-30, see task 33, which lists what is still to check.
 
 ## 30. Background queues on the admin page
 
@@ -249,3 +249,13 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Repos: `new-music-agg`
 - What: the `robots.txt` of XXL disallows `/rest/*` for every crawler, checked on 2026-12-30. The XXL scraper reads its list of songs from an address under `/rest/`.
 - To decide: keep it as it is, read the songs from a page that is allowed, or drop XXL as a source.
+
+## 33. Safari and Firefox
+
+- Status: waiting on the owner's devices. The automatic checks are done, 2026-12-30
+- Repos: `music-web`
+- What passed: 208 of 208 browser tests in Firefox, and 205 of 208 in WebKit, the engine of Safari, on a desktop. The phone tests also pass in WebKit as an iPhone, except one that expects Tab to reach links. The automatic accessibility checks and `/components` were left out of the desktop runs.
+- The 3 that fail in WebKit on a desktop: Tab does not reach links there, undo after Bold does not work in the test, and a menu is 0.08 pixels wider than the test allows.
+- Fixed: closing a dialog lost the place in the page, because Safari does not focus a clicked button (ADR 6 in `music-web`). A tapped page number was added to instead of replaced.
+- CI now runs the phone tests and some dialog tests in WebKit as an iPhone.
+- Still to check, by the owner: a real iPhone, Cmd+Z after Bold and moving with Tab in the real Safari, and a screen reader.
