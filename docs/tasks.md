@@ -308,3 +308,11 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
   - Try the pending releases again that the new rules should match, by the owner in the admin dashboard: "The Montreux Years", "VOLUMES: ONE", "American Football (LP4)", "CIANI/ORKEST", "Deuce" and "Starr Girl".
   - The capacity of the real server. Nothing was measured there, so repeat the load test on it before relying on any of these numbers.
   - An alarm for the burst capacity of the Lightsail server. When it is used up, the server gets much slower, and long imports could use it up.
+
+## 35. MusicBrainz search by type, and all reviews
+
+- Status: done, 2026-12-30, in `music-contracts` v0.25.0
+- Repos: `music-contracts`, `music-metadata`, `music-central`, `music-web`
+- What: an admin can limit the MusicBrainz search to albums, EPs, singles, tracks or artists, and can list and search the reviews of all users.
+- A search for tracks looks for each word in the title and the artist. It lists each track's own title, not its album's, with the ID and cover of one release it is on.
+- The search of reviews looks at the release and the reviewer, not at the text of the review. Reviews of disabled users are listed too.
