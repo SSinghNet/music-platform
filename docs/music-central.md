@@ -43,7 +43,7 @@ How it behaves today, until the owner decides otherwise:
 
 - If two requests use the same refresh token at once, one succeeds and the session is then revoked, because a reused token looks stolen. Web and mobile apps must refresh once at a time.
 - An access token keeps working for up to 15 minutes after logout or a password change. Disabling a user works at once.
-- Failed logins are limited by username, not by address. One password tried across many usernames is not limited. Add a limit by address once hosting is chosen.
+- Failed logins are limited to 20 in 15 minutes for each address, and 100 for each username. One address cannot block a username. See ADR 17 in `music-central`.
 - A rematch is refused if a user reviewed both releases or a list contains both. The admin can delete a review, but only the list's owner can remove a list entry.
 - An entry scraped again after its item was escalated is not tried again on its own. An admin can retry it, or every escalated item at once.
 - If two old albums resolve to the same release with different reviews, the second stays pending.
@@ -163,7 +163,7 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `GET`, `POST /v1/admin/users`, `GET`, `PATCH /v1/admin/users/{id}` | Searches, creates and edits users, including password resets and disabling |
 | `DELETE /v1/admin/users/{id}/picture`, `DELETE /v1/admin/users/{id}/login-block` | Removes a profile picture, or lets a user sign in again after too many failed tries |
 | `DELETE /v1/admin/reviews/{id}` | Removes a review |
-| `GET /v1/admin/ingest` | Kafka lag, counts per source and the number pending |
+| `GET /v1/admin/ingest` | Kafka lag, counts per source, the number pending, and what is done and waiting in each background queue |
 | `GET /v1/admin/scrape-jobs` | Recent scrape jobs, with the releases found and any errors for each site |
 
 The admin pages of `music-web` use all of these.

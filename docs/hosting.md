@@ -11,10 +11,50 @@ Planned by the owner on 2026-12-29. Nothing has been bought or set up yet.
 | Images | A public AWS S3 bucket |
 | Database backups | A separate, private AWS S3 bucket |
 
-- The API needs an address under `ssingh.net`, or the browser does not send the sign-in cookie. `api.music.ssingh.net` is suggested, not decided.
+- The API is at `musicapi.ssingh.net`, chosen by the owner on 2026-12-30. It must be under `ssingh.net`, or the browser does not send the sign-in cookie.
 - Only HTTPS and SSH are open on the server. Postgres and Kafka are not reachable from the internet.
 - The local `s3` and `web` containers are not used in production.
 - The server's secrets are not in the backups. The owner keeps a copy of them in a safe place, because a new server needs them.
+
+## Create the AWS side
+
+Do this before starting the server, because the API stores its images there.
+
+1. Create the AWS side. Bucket names are unique across all of AWS. This creates both buckets, three users without keys, and the alert:
+
+   ```sh
+   aws cloudformation deploy --template-file deploy/aws/storage.yaml --stack-name music-storage \
+     --capabilities CAPABILITY_IAM \
+     --parameter-overrides BackupBucketName=... ImageBucketName=... AlertEmail=...
+   ```
+
+2. Open the email from AWS and confirm the address. No alerts are sent before that. The alarm goes off once until the first backup is made.
+3. Create an access key for the image user, shown as `ImageUserName` in the stack's outputs. It becomes `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` in `.env`.
+
+## Production Compose file
+
+`deploy/production/compose.yaml` is added on top of `docker-compose.yml`. It puts Caddy in front of the API, leaves out the local `s3` and `web` containers, uses AWS S3 for images, and refuses to start without its secrets.
+
+- Caddy gets and renews the certificate for `musicapi.ssingh.net` by itself, over port 443. Port 80 stays closed, so `http://` addresses do not work.
+- The memory limits add up to about 2.5 GB, which leaves about 1.5 GB of the server for the system and for building images.
+- Every other port is open only to the server itself.
+- Do not add an IPv6 (`AAAA`) record for the API. Caddy listens on IPv4 only, because Docker can hide the address of IPv6 clients, and then they would all share one login limit.
+- Do not put another proxy, such as a CDN, in front of Caddy without changing how it finds the client's address. See ADR 17 in `music-central`.
+
+It was tested on 2026-12-30 on a computer with a certificate of its own. Getting a real certificate and using AWS S3 are not tested yet.
+
+To start it on the server, with this repo in `/opt/music-platform`, the AWS side created, the DNS record in place and port 443 open:
+
+```sh
+cp deploy/production/env.example .env
+chmod 600 .env
+nano .env
+docker compose up --build -d
+```
+
+`COMPOSE_FILE` in `.env` makes every `docker compose` command, and the backup scripts, use both files. `POSTGRES_PASSWORD` may have only letters and digits. Make `JWT_SECRET` with `openssl rand -hex 32`. Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` before the first start, or there is no admin account. `IMAGES_URL` is the public address of the image bucket, such as `https://BUCKET.s3.REGION.amazonaws.com`.
+
+Build the web app for the Apache host with `VITE_API_URL=https://musicapi.ssingh.net npm run build`, and add `https://music.ssingh.net/callback` in Spotify's dashboard.
 
 ## Backups
 
@@ -44,17 +84,10 @@ On 2026-12-29 a backup of the local database was 1.5 MB, so all of them together
 
 ## Set up backups
 
-1. Create the AWS side. Bucket names are unique across all of AWS. This creates both buckets, two users without keys, and the alert:
+First create the AWS side, see above.
 
-   ```sh
-   aws cloudformation deploy --template-file deploy/aws/storage.yaml --stack-name music-storage \
-     --capabilities CAPABILITY_IAM \
-     --parameter-overrides BackupBucketName=... ImageBucketName=... AlertEmail=...
-   ```
-
-2. Open the email from AWS and confirm the address. No alerts are sent before that. The alarm goes off once until the first backup is made.
-3. Create an access key for the backup user, and one for the restore user. Keep the second one off the server.
-4. On the server, with this repo in `/opt/music-platform` and version 2 of the AWS command line installed:
+1. Create an access key for the backup user, and one for the restore user. Keep the second one off the server.
+2. On the server, with this repo in `/opt/music-platform` and version 2 of the AWS command line installed:
 
    ```sh
    sudo install -D -m 600 deploy/backup/backup.env.example /etc/music-platform/backup.env
@@ -65,8 +98,6 @@ On 2026-12-29 a backup of the local database was 1.5 MB, so all of them together
    sudo systemctl start music-backup.service
    sudo journalctl -u music-backup.service
    ```
-
-`music-central` needs its own key for the image bucket. The template does not make one yet.
 
 ## Restore
 
@@ -90,7 +121,7 @@ It gives the test container control of Docker, and does not test the AWS rules, 
 ## Order of work
 
 1. Done on 2026-12-29: the backup and restore scripts, tested locally.
-2. Write the production Compose file, with HTTPS in front of the API and memory limits that fit 4 GB. Limit failed logins by address.
+2. Done on 2026-12-30: the production Compose file, with HTTPS in front of the API and memory limits that fit 4 GB, and the limit on failed logins by address.
 3. The owner creates the AWS account, server, buckets, keys and DNS records, or approves each step.
 4. Deploy, take a backup, and restore it on a separate database. Check that the server's key cannot read or delete a backup, and that the alert arrives when a day has no backup.
 5. Turn on the nightly backup and the daily scrape.
@@ -98,6 +129,5 @@ It gives the test container control of Docker, and does not test the AWS rules, 
 
 ## To decide
 
-- The address of the API.
 - The AWS region.
 - Whether to also take snapshots of the whole server, at $0.05 per GB a month. They make recovery quicker, but are not needed to get the data back.
