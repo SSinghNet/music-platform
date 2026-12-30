@@ -258,3 +258,55 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Fixed: closing a dialog lost the place in the page, because Safari does not focus a clicked button (ADR 6 in `music-web`). A tapped page number was added to instead of replaced.
 - CI now runs the phone tests and some dialog tests in WebKit as an iPhone.
 - Still to check, by the owner: a real iPhone, Cmd+Z after Bold and moving with Tab in the real Safari, and a screen reader.
+
+## 34. Load test
+
+- Status: not finished. The fixes in `music-central` and `music-metadata` are released and measured, 2026-12-30. The connection finding below is open
+- Repos: `music-central`, `music-metadata`, `music-web`
+- What: scrape many pages, load the API while they are imported, and fix what is too slow or fails. Everything ran on the owner's Mac, so the numbers compare versions and say little about a server.
+- Scrape on 2026-12-30: 10 pages of each site published 3,065 releases without errors.
+- Requests a second, with a mix of pages, searches, covers and files, while the import ran. The catalog had about 760 releases before the fixes and 1,350 after them, so the second run had more to search.
+
+  | Requests at a time | Through the web app, before | After | API directly, before | After |
+  | --- | --- | --- | --- | --- |
+  | 1 | 117 | 124 | 144 | 161 |
+  | 5 | 344 | 371 | 440 | 471 |
+  | 20 | 727 | 808 | 824 | 953 |
+  | 50 | 763 | 819 | 927 | 970 |
+  | 100 | 774 | 844 | 886 | 936 |
+
+- With 100 at a time through the web app, half took less than 106 ms instead of 116 ms, and 95% less than 379 ms instead of 434 ms. Postgres used about 4.3 processor cores instead of 4.9. Each is one run of 12 seconds.
+- Past about 20 at a time, answers mostly took longer and few more were given. Before the fixes, 700 at a time still gave 786 a second, but 95% took up to 2.7 s. No container ran out of memory.
+- Fixed in `music-central`:
+  - Lookups by ID reuse their query plans, on their own connections. Up to 24 connections are used instead of 16, and all 24 were used in the test. See ADR 19 there. With 50,000 releases, lists and searches take most of the time, and the gain was too small to measure.
+  - After the match, a release that is already saved is not fetched again. See ADR 3 there.
+- Fixed in `music-metadata`:
+  - Requests are timed to the budget that all clients of MusicBrainz share. See ADR 10 there.
+  - Live albums, numbered albums such as "(LP4)" and shared albums credited to one artist are matched. See ADR 4 there.
+  - Artist photos over 20 MB are replaced by a scaled copy. See ADR 7 there.
+- Import speed:
+
+  | | Before, 16:45 to 18:10 UTC | Only `music-central` fixed, 18:16 to 18:36 | Both fixed, 18:37 to 19:13 |
+  | --- | --- | --- | --- |
+  | New releases an hour | 214 | 258 | 276 |
+  | Half came sooner after the last one than | 14.0 s | 12.2 s | 10.1 s |
+  | 95% came sooner than | 36 s | 24 s | 25 s |
+
+  The load on MusicBrainz changes over the day, and other work ran on the Mac in the first period, so not all of the gain comes from the fixes. In the last period, 183 messages were read in 36 minutes, about 306 an hour, and 41 retries were done as well.
+- MusicBrainz refused 409 of 1,269 requests after the fixes, 32%. Before, it was about 60%, estimated from the size of the packets.
+  - 366 refusals named the limit `global`, which all clients share. 43 named `search`. ADR 10 takes any limit other than `global` as a sign that we send too many. Whether that is true for `search` is not known.
+- ADR 10 also has losses. In its simulation, an import with pauses is up to about a sixth slower when the shared budget lasts about 1.2 seconds or more. One lookup alone can wait up to 15 seconds instead of 11.
+- Queue delays after the fixes: up to 30 artist details waited, the oldest for about 5 and a half minutes, while the 41 retries were done. Covers waited up to 20 seconds and label details up to 58. Release details, labels of releases and small covers did not wait.
+- Restarts: no message was lost. While `music-metadata` restarted, 41 messages could not be looked up. They became pending items, due again after 5 minutes, without using up a retry. See ADR 3 in `music-central`.
+- Connections, open:
+  - The Apache of the `web` container opens a new connection to the API for every call. It opened about 23,170 for 23,148 calls, because of `disablereuse=on`. No reason for that setting is recorded. After the test, up to 9,144 closed connections were still held in the `central` container.
+  - The local S3 server, versitygw, answers with `Connection: close`, so every cover opens a new one: about 8,000 for 7,959 covers.
+  - Neither container is used in production. How Caddy and AWS S3 behave there was not measured.
+  - `music-central` opened about 40 connections in all during that minute, so its S3 client was not a problem. An import with many covers at the same time was not tested.
+  - The Mac held at most 6,372 closed connections in the test. Earlier that day it held about 20,000 and ran out of ports. Those went to random local ports, not to our services. Test servers use such ports, but the program was not identified.
+- What remains:
+  - Decide whether Apache should reuse its connections to the API.
+  - Find out what the limit `search` of MusicBrainz means.
+  - Try the pending releases again that the new rules should match, by the owner in the admin dashboard: "The Montreux Years", "VOLUMES: ONE", "American Football (LP4)", "CIANI/ORKEST", "Deuce" and "Starr Girl".
+  - The capacity of the real server. Nothing was measured there, so repeat the load test on it before relying on any of these numbers.
+  - An alarm for the burst capacity of the Lightsail server. When it is used up, the server gets much slower, and long imports could use it up.
