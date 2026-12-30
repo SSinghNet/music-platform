@@ -299,7 +299,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Queue delays after the fixes: up to 30 artist details waited, the oldest for about 5 and a half minutes, while the 41 retries were done. Covers waited up to 20 seconds and label details up to 58. Release details, labels of releases and small covers did not wait.
 - Restarts: no message was lost. While `music-metadata` restarted, 41 messages could not be looked up. They became pending items, due again after 5 minutes, without using up a retry. See ADR 3 in `music-central`.
 - Connections:
-  - The Apache of the `web` container opens a new connection to the API for every call. It opened about 23,170 for 23,148 calls, because of `disablereuse=on`. No reason for that setting is recorded. It stays, because nothing failed, and a reused connection could keep the old address of the API after its container is replaced. That was not tested. After the test, up to 9,144 closed connections were still held in the `central` container.
+  - The Apache of the `web` container opened a new connection to the API for every call, about 23,170 for 23,148 calls, because of `disablereuse=on`. After the test, up to 9,144 closed connections were still held in the `central` container. Fixed on 2026-12-30: Apache now reuses its connections. See ADR 7 in `music-web`.
   - The local S3 server, versitygw, answers with `Connection: close`, so every cover opens a new one: about 8,000 for 7,959 covers.
   - Neither container is used in production. How Caddy and AWS S3 behave there was not measured.
   - `music-central` opened about 40 connections in all during that minute, so its S3 client was not a problem. An import with many covers at the same time was not tested.
@@ -308,3 +308,12 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
   - Try the pending releases again that the new rules should match, by the owner in the admin dashboard: "The Montreux Years", "VOLUMES: ONE", "American Football (LP4)", "CIANI/ORKEST", "Deuce" and "Starr Girl".
   - The capacity of the real server. Nothing was measured there, so repeat the load test on it before relying on any of these numbers.
   - An alarm for the burst capacity of the Lightsail server. When it is used up, the server gets much slower, and long imports could use it up.
+
+## 35. MusicBrainz search by type, and all reviews
+
+- Status: done, 2026-12-30, in `music-contracts` v0.25.0
+- Repos: `music-contracts`, `music-metadata`, `music-central`, `music-web`
+- What: the MusicBrainz searches of the admin pages have a choice of type: albums, EPs, singles, tracks or artists. Where a release is picked, artists are left out. A new Reviews tab lists the reviews of all users and searches them.
+- Without a type, the search finds releases and artists, but no tracks. A pending item that was scraped as a track starts with a search for tracks.
+- A search for tracks looks for each word in the title and the artist. It lists each track's own title, not its album's, with the ID and cover of one release it is on.
+- The search of reviews looks at the release and the reviewer, not at the text of the review. Reviews of disabled users are listed too.

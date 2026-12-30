@@ -142,7 +142,7 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `POST /v1/admin/pending/retry` | Retries every escalated unmatched release with 3 new tries, or only those from chosen sources. Malformed items are left alone |
 | `POST /v1/admin/pending/{id}/dismiss`, `POST /v1/admin/pending/dismiss` | Removes one junk item from the queue, or up to 100 |
 | `POST /v1/admin/pending/{id}/restore` | Brings a dismissed item back |
-| `GET /v1/admin/metadata/search?q=` | Searches `music-metadata`, to find MusicBrainz IDs |
+| `GET /v1/admin/metadata/search?q=&type=` | Searches `music-metadata`, to find MusicBrainz IDs. `type` limits it to albums, EPs, singles, tracks or artists, such as `METADATA_SEARCH_TYPE_EP`. Without it, releases of every type and artists are found. A track is listed with its own title, not its album's |
 | `GET /v1/admin/metadata/release-groups/{id}/editions` | The editions of a MusicBrainz release group, to pick one |
 | `POST /v1/admin/releases` | Adds a release by MusicBrainz ID |
 | `GET /v1/admin/releases/{id}/metadata-diff` | Fetches the release from `music-metadata` now and compares it, field by field, with what is stored |
@@ -162,6 +162,7 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `DELETE /v1/admin/releases/{id}/covers/{cover_id}` | Removes a cover |
 | `GET`, `POST /v1/admin/users`, `GET`, `PATCH /v1/admin/users/{id}` | Searches, creates and edits users, including password resets and disabling |
 | `DELETE /v1/admin/users/{id}/picture`, `DELETE /v1/admin/users/{id}/login-block` | Removes a profile picture, or lets a user sign in again after too many failed tries |
+| `GET /v1/admin/reviews?q=` | Every review, newest first. `q` searches the title and artists of the release and the names of the reviewer, not the text of the review |
 | `DELETE /v1/admin/reviews/{id}` | Removes a review |
 | `GET /v1/admin/ingest` | Kafka lag, counts per source, the number pending, and what is done, waiting, retrying and failed in each background queue |
 | `GET /v1/admin/queue-failures?kind=` | What failed for good in one background queue, with the error. Failed covers are pending items, and link to them |
