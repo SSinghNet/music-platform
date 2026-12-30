@@ -118,6 +118,25 @@ The restore is tested once on the server before going live, and again after a ma
 
 It gives the test container control of Docker, and does not test the AWS rules, keys or email.
 
+## Set up the daily scrape
+
+The timer in `deploy/scrape` asks the scraper for one page of each site every day at 12:00 UTC. One page is about 280 releases. In the local data of 2026-12-30, no site had more than 10 on one day. A run missed because the server was off starts when it is back on.
+
+If the scraper cannot be reached, is already running or cannot reach Kafka, the request is sent again after 15 minutes, up to 3 times. The timer only starts the scrape. Whether it worked is shown under the scrape jobs on the admin page.
+
+On the server, with this repo in `/opt/music-platform` and the platform running:
+
+```sh
+cd /opt/music-platform
+sudo cp deploy/scrape/music-scrape.service deploy/scrape/music-scrape.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now music-scrape.timer
+sudo systemctl start music-scrape.service
+sudo journalctl -u music-scrape.service
+```
+
+The units are checked with `systemd-analyze verify`, and the request was tested against a stand-in for the scraper. The timer has not run on a server yet.
+
 ## Order of work
 
 1. Done on 2026-12-29: the backup and restore scripts, tested locally.

@@ -60,8 +60,8 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 ## 7. Daily scrape cron
 
-- Status: waiting until the server is set up, see `docs/hosting.md`
-- What: call `POST /scrape?pages=N` on `new-music-agg` once a day.
+- Status: waiting only on the server. The timer is in `deploy/scrape`. Turn it on as described in `docs/hosting.md`
+- What: call `POST /scrape?pages=1` on `new-music-agg` once a day.
 
 ## 8. Show what a user is playing on Spotify
 
