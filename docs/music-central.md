@@ -142,7 +142,7 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `POST /v1/admin/pending/retry` | Retries every escalated unmatched release with 3 new tries, or only those from chosen sources. Malformed items are left alone |
 | `POST /v1/admin/pending/{id}/dismiss`, `POST /v1/admin/pending/dismiss` | Removes one junk item from the queue, or up to 100 |
 | `POST /v1/admin/pending/{id}/restore` | Brings a dismissed item back |
-| `GET /v1/admin/metadata/search?q=&type=` | Searches `music-metadata`, to find MusicBrainz IDs. `type` limits it to albums, EPs, singles, tracks or artists, such as `METADATA_SEARCH_TYPE_EP`. Without it, releases of every type and artists are found. A track is listed with its own title, not its album's |
+| `GET /v1/admin/metadata/search?q=&type=` | Searches `music-metadata`, to find MusicBrainz IDs. `type` limits it to albums, EPs, singles, tracks or artists, such as `METADATA_SEARCH_TYPE_EP`. Without it, releases of every type and artists are found. Releases and tracks are found by title and artist. A track is listed with its own title, not its album's |
 | `GET /v1/admin/metadata/release-groups/{id}/editions` | The editions of a MusicBrainz release group, to pick one |
 | `POST /v1/admin/releases` | Adds a release by MusicBrainz ID |
 | `GET /v1/admin/releases/{id}/metadata-diff` | Fetches the release from `music-metadata` now and compares it, field by field, with what is stored |
