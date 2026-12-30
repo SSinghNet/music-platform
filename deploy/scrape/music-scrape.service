@@ -1,0 +1,14 @@
+[Unit]
+Description=Ask the scraper for new releases
+Requires=docker.service
+Wants=network-online.target
+After=docker.service network-online.target
+StartLimitIntervalSec=6h
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/curl --fail-with-body --silent --show-error --max-time 30 --request POST http://localhost:8080/scrape?pages=1
+TimeoutStartSec=1min
+Restart=on-failure
+RestartSec=15min
