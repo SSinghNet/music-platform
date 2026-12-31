@@ -30,6 +30,7 @@ Design notes for `music-central`. Everything here is built.
 - A user has at most one review per release, with a score from 0 to 100 and text. The score is required. The text is Markdown.
 - A profile has a username, a display name, a profile picture and a bio. Users log in with the username.
 - Charts always use the year a release came out, not the year it was reviewed. A reissue counts in its own edition's year, not the original's. Albums have one chart, and tracks and singles share another. EPs and every other type are in the album chart.
+- The charts of everyone follow the same rules. They rank releases by the average of all their scores, the one shown on release pages. With the same average, more scores rank higher. With the same number too, releases share a rank. One score is enough.
 - Catalog data is fetched from `music-metadata` when an item is resolved. After that it changes only when the admin checks a release and applies an update, or edits it by hand. There is no scheduled refresh, except that an album saved while Wikipedia or ListenBrainz was unavailable is looked up again until its description and listening counts are complete. An applied update overwrites hand edits.
 - `music-central` only consumes the scraper's events, and cannot start a scrape. It keeps the newest 500 scrape jobs with their results, so an admin can see when a site stops working.
 - The source, link, publish date and special label (such as Pitchfork's Best New Album) are kept only for releases from `new-music-agg`, and shown on the new music page and on the release's own page. The owner asked for them on release pages too.
@@ -65,7 +66,7 @@ JSON under `/v1`. Defined in `music.central.v1` in `music-contracts`, served wit
 
 - Auth: `Authorization: Bearer <JWT>`, with a short-lived access token and a refresh token. The web app gets the refresh token in an `HttpOnly` cookie, by logging in with `refresh_token_in_cookie`. Mobile apps get it in the body. See ADR 7 in `music-central`.
 - Reads of the catalog, reviews, profiles and lists are public. Writes need a token. Everything under `/v1/admin` needs the admin account.
-- Lists are paged with `page_size` and either `page`, a number that starts at 1, or `page_token`. Responses carry `next_page_token` and `total_size`, the number of entries on all pages. Search has a total for each type instead. The feed and the MusicBrainz search for admins have no total and take only `page_token`.
+- Lists are paged with `page_size` and either `page`, a number that starts at 1, or `page_token`. Responses carry `next_page_token` and `total_size`, the number of entries on all pages. Search has a total for each type instead. The MusicBrainz search for admins has no total and takes only `page_token`.
 - An artist has a type, such as person or group, from MusicBrainz. Artists in lists carry the credit of their photo.
 - A release in a list, a review, a chart or any other answer carries its tags with their source, by name, as on the release itself.
 - Errors share one body with a code, a message and any per-field problems.
@@ -113,6 +114,8 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `GET /v1/me/release-states?release_ids=` | Your review of each of up to 100 releases, since when it counts as listened to, whether you marked it, and since when it is on your list to listen to |
 | `GET /v1/users/{id}`, `GET /v1/users/{id}/reviews` | A profile and its reviews |
 | `GET /v1/usernames/{username}` | A profile, found by username |
+| `GET /v1/charts?year=&kind=` | The albums, or tracks and singles, from one release year, ranked by the average score of everyone, with the average and the number of scores. `kind` as in a user's chart. Public |
+| `GET /v1/chart-years?kind=` | The years that the charts of everyone have entries for. Public |
 | `GET /v1/users/{id}/charts?year=&kind=` | A user's albums, or tracks and singles, from one release year, ranked by score. `kind` is `CHART_KIND_ALBUM`, the default, or `CHART_KIND_TRACK` |
 | `GET /v1/users/{id}/chart-years?kind=` | The years that a user's chart has entries for |
 | `PUT`, `DELETE /v1/releases/{id}/listened`, `GET /v1/me/listened` | Marks a release as listened to, and lists what you listened to. A release you reviewed counts as listened to without a mark |
@@ -127,7 +130,6 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `GET /v1/users/{id}/statistics?year=` | Counts, averages, score ranges, months, decades, top tags, labels and artists, and the highest and lowest reviews, for all time or one year. From reviews only, because listened marks are private |
 | `PUT`, `DELETE`, `GET /v1/me/following/{user_id}` | Follows or unfollows a user, and whether you follow each other |
 | `GET /v1/users/{id}/following`, `GET /v1/users/{id}/followers` | Who a user follows, and who follows them. Public |
-| `GET /v1/me/feed` | Reviews and lists by the users you follow, newest first. See ADR 12 in `music-central` |
 | `GET /v1/me/lists?release_id=` | Your lists, and which of them hold a release |
 
 ### Admin
