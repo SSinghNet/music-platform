@@ -128,8 +128,6 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `/v1/lists/{id}/items` | Add, remove and reorder releases in a list |
 | `GET /v1/users/{id}/lists` | A user's lists |
 | `GET /v1/users/{id}/statistics?year=` | Counts, averages, score ranges, months, decades, top tags, labels and artists, and the highest and lowest reviews, for all time or one year. From reviews only, because listened marks are private |
-| `PUT`, `DELETE`, `GET /v1/me/following/{user_id}` | Follows or unfollows a user, and whether you follow each other |
-| `GET /v1/users/{id}/following`, `GET /v1/users/{id}/followers` | Who a user follows, and who follows them. Public |
 | `GET /v1/me/lists?release_id=` | Your lists, and which of them hold a release |
 
 ### Admin
