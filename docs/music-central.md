@@ -108,6 +108,7 @@ There is no registration. The admin creates accounts and resets passwords. There
 | --- | --- |
 | `PUT`, `DELETE /v1/releases/{id}/review` | Your review. A second `PUT` replaces it |
 | `GET /v1/releases/{id}/reviews` | Reviews of a release |
+| `GET /v1/reviews` | The reviews of all users, newest first, with or without text. Public |
 | `GET /v1/reviews/{id}` | One review, with its user and release. Public |
 | `GET /v1/me/release-states?release_ids=` | Your review of each of up to 100 releases, since when it counts as listened to, whether you marked it, and since when it is on your list to listen to |
 | `GET /v1/users/{id}`, `GET /v1/users/{id}/reviews` | A profile and its reviews |

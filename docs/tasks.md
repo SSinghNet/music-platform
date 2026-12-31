@@ -317,3 +317,11 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Without a type, the search finds releases and artists, but no tracks. A pending item that was scraped as a track starts with a search for tracks.
 - A search for tracks looks for each word in the title and the artist. It lists each track's own title, not its album's, with the ID and cover of one release it is on.
 - The search of reviews looks at the release and the reviewer, not at the text of the review. Reviews of disabled users are listed too.
+
+## 36. Public Reviews page
+
+- Status: done, 2026-12-30, in `music-contracts` v0.26.0
+- Repos: `music-contracts`, `music-central`, `music-web`
+- What: `/reviews` lists the reviews of all users, newest first, for visitors too. It is in the main menu. The Reviews tab of the admin pages stays.
+- The page follows the public reviews of releases and users, so scores without text and reviews of disabled users are listed too.
+- A review page now belongs to Reviews in the menu and the breadcrumb, not to Releases.
