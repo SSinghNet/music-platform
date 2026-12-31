@@ -147,7 +147,8 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Repos: `music-contracts`, `music-central`, `music-web`
 - What: statistics for each user, a year in review, following users, a feed of what they review and list, and a CSV export of your own data. Listened marks stay private.
 - Later: the owner had the export removed on 2026-12-29. `ExportMyData` stays in `music-contracts`, because published packages get no breaking changes, and answers 501.
-- Later: the owner had the feed removed on 2026-12-30. `ListFeed` stays in `music-contracts` for the same reason, and answers 501. Following users stays.
+- Later: the owner had the feed removed on 2026-12-30. `ListFeed` stays in `music-contracts` for the same reason, and answers 501.
+- Later: the owner had following users removed on 2026-12-31. The five calls for it stay in `music-contracts` and answer 501, and the two counts of a profile are always 0. The `follows` table stays, unused. See ADR 12 in `music-central`.
 
 ## 21. Prepare the platform for a server
 
@@ -307,6 +308,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
   - The Mac held at most 6,372 closed connections in the test. Earlier that day it held about 20,000 and ran out of ports. Those went to random local ports, not to our services. Test servers use such ports, but the program was not identified.
 - What remains:
   - Try the pending releases again that the new rules should match, by the owner in the admin dashboard: "The Montreux Years", "VOLUMES: ONE", "American Football (LP4)", "CIANI/ORKEST", "Deuce" and "Starr Girl".
+  - Follow up the other releases on the Pending page. On 2026-12-31 it listed 179 releases without a match, the six above among them, and 63 without a cover.
   - The capacity of the real server. Nothing was measured there, so repeat the load test on it before relying on any of these numbers.
   - An alarm for the burst capacity of the Lightsail server. When it is used up, the server gets much slower, and long imports could use it up.
 
@@ -318,6 +320,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Without a type, the search finds releases and artists, but no tracks. A pending item that was scraped as a track starts with a search for tracks.
 - A search for tracks looks for each word in the title and the artist. It lists each track's own title, not its album's, with the ID and cover of one release it is on.
 - The search of reviews looks at the release and the reviewer, not at the text of the review. Reviews of disabled users are listed too.
+- Later, 2026-12-30: the search for albums, EPs and singles looks at the artist as well as the title. See ADR 11 in `music-metadata`.
 
 ## 36. Public Reviews page
 
@@ -333,7 +336,9 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Repos: `music-contracts`, `music-central`, `music-web`
 - What: four changes the owner asked for on 2026-12-30.
 - Library: a section in the main menu for what belongs to the signed-in person, with To listen, Listened, Reviews, Lists, Stats and Spotify under `/library`. `/to-listen`, `/listened` and `/spotify` lead there and keep their query strings. These pages left the account menu, which has Profile, Settings, Admin and Sign out. The Spotify callback stays at `/callback`.
-- Charts: `/charts` ranks the releases of one year by the average score of everyone, for visitors too. The rules are in `docs/music-central.md`. The charts on profiles stay.
+- Charts: `/charts` ranks the releases of one year by the average score of everyone, for visitors too. The rules are in `docs/music-central.md`. The charts on profiles stay. Since 2026-12-31 `/charts` opens on the current year, even if nothing in it has a score yet. The charts on profiles open on the newest year with an entry.
 - Switch: an admin can hide the admin options with a button in the header. The browser remembers it. It changes only what is shown: the pages under `/admin` still open by their address.
 - Feed: removed, see task 20. `/feed` shows the page for an unknown address.
+- Following users: removed on 2026-12-31, see task 20. `/users/{username}/followers` and `/users/{username}/following` show the page for an unknown address.
+- Menu: since 2026-12-31 the order is New music, Charts, Reviews and Library, then a line, then Releases, Artists, Labels and Tags. Visitors do not see Library.
 - The main menu scrolls sideways where its items do not fit, and fades out on the side that has more.
