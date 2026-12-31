@@ -147,6 +147,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Repos: `music-contracts`, `music-central`, `music-web`
 - What: statistics for each user, a year in review, following users, a feed of what they review and list, and a CSV export of your own data. Listened marks stay private.
 - Later: the owner had the export removed on 2026-12-29. `ExportMyData` stays in `music-contracts`, because published packages get no breaking changes, and answers 501.
+- Later: the owner had the feed removed on 2026-12-30. `ListFeed` stays in `music-contracts` for the same reason, and answers 501. Following users stays.
 
 ## 21. Prepare the platform for a server
 
@@ -173,7 +174,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 - Status: done, 2026-12-28
 - Repos: `music-contracts`, `music-central`, `music-web`
-- What: a private list of releases to listen to, asked for by the owner on 2026-12-28. Releases are added and removed on their page, and listed at `/to-listen`.
+- What: a private list of releases to listen to, asked for by the owner on 2026-12-28. Releases are added and removed on their page, and listed at `/to-listen`, which has led to `/library/to-listen` since task 37.
 
 ## 25. Page numbers, artist types and photo credits in lists
 
@@ -225,7 +226,7 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 
 - Status: done, 2026-12-29
 - Repos: `music-contracts` (v0.22.0), `music-metadata`, `music-central`, `music-web`
-- What: placeholders in the shape of the content so nothing moves while a page loads, one row of tabs for your own pages, links to each kind of search result, and a description from Wikipedia on label pages.
+- What: placeholders in the shape of the content so nothing moves while a page loads, one row of tabs for your own pages, which the Library of task 37 replaced, links to each kind of search result, and a description from Wikipedia on label pages.
 - Limits: a label without a Wikidata link in MusicBrainz has no description. On 2026-12-29 that was 232 of 454 labels.
 - Checked in Firefox and the engine of Safari on 2026-12-30, see task 33, which lists what is still to check.
 
@@ -323,5 +324,16 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Status: done, 2026-12-30, in `music-contracts` v0.26.0
 - Repos: `music-contracts`, `music-central`, `music-web`
 - What: `/reviews` lists the reviews of all users, newest first, for visitors too. It is in the main menu. The Reviews tab of the admin pages stays.
-- The page follows the public reviews of releases and users, so scores without text and reviews of disabled users are listed too.
+- The page follows the public reviews of releases and users, so scores without text and reviews of disabled users are listed too. The owner chose on 2026-12-30 to keep listing scores without text.
 - A review page now belongs to Reviews in the menu and the breadcrumb, not to Releases.
+
+## 37. Library, charts of everyone, a switch for admin options, and no feed
+
+- Status: done, 2026-12-30, in `music-contracts` v0.27.0
+- Repos: `music-contracts`, `music-central`, `music-web`
+- What: four changes the owner asked for on 2026-12-30.
+- Library: a section in the main menu for what belongs to the signed-in person, with To listen, Listened, Reviews, Lists, Stats and Spotify under `/library`. `/to-listen`, `/listened` and `/spotify` lead there and keep their query strings. These pages left the account menu, which has Profile, Settings, Admin and Sign out. The Spotify callback stays at `/callback`.
+- Charts: `/charts` ranks the releases of one year by the average score of everyone, for visitors too. The rules are in `docs/music-central.md`. The charts on profiles stay.
+- Switch: an admin can hide the admin options with a button in the header. The browser remembers it. It changes only what is shown: the pages under `/admin` still open by their address.
+- Feed: removed, see task 20. `/feed` shows the page for an unknown address.
+- The main menu scrolls sideways where its items do not fit, and fades out on the side that has more.
