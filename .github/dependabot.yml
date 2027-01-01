@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: docker-compose
+    directories:
+      - /
+      - /deploy/production
+      - /deploy/backup/test
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+    groups:
+      images:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directory: /deploy/backup/test
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
