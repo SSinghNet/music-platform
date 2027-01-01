@@ -65,6 +65,7 @@ How it behaves today, until the owner decides otherwise:
 JSON under `/v1`. Defined in `music.central.v1` in `music-contracts`, served with grpc-gateway, like `music-metadata`. The web and mobile apps can generate clients from `gen/openapi/music-central.swagger.json` there.
 
 - Auth: `Authorization: Bearer <JWT>`, with a short-lived access token and a refresh token. The web app gets the refresh token in an `HttpOnly` cookie, by logging in with `refresh_token_in_cookie`. Mobile apps get it in the body. See ADR 7 in `music-central`.
+- Answers with several reviews send the first 1,000 characters of each text, and `text_cut` says when there is more. See ADR 22 of `music-central`.
 - Reads of the catalog, reviews, profiles and lists are public. Writes need a token. Everything under `/v1/admin` needs the admin account.
 - Lists are paged with `page_size` and either `page`, a number that starts at 1, or `page_token`. Responses carry `next_page_token` and `total_size`, the number of entries on all pages. Search has a total for each type instead. The MusicBrainz search for admins has no total and takes only `page_token`.
 - An artist has a type, such as person or group, from MusicBrainz. Artists in lists carry the credit of their photo.
@@ -110,8 +111,8 @@ There is no registration. The admin creates accounts and resets passwords. There
 | `PUT`, `DELETE /v1/releases/{id}/review` | Your review. A second `PUT` replaces it |
 | `GET /v1/releases/{id}/reviews` | Reviews of a release |
 | `GET /v1/reviews` | The reviews of all users, newest first, with or without text. Public |
-| `GET /v1/reviews/{id}` | One review, with its user and release. Public |
-| `GET /v1/me/release-states?release_ids=` | Your review of each of up to 100 releases, since when it counts as listened to, whether you marked it, and since when it is on your list to listen to |
+| `GET /v1/reviews/{id}` | One review with its full text, its user and release. Public |
+| `GET /v1/me/release-states?release_ids=` | Your review of each of up to 100 releases, since when it counts as listened to, whether you marked it, and since when it is on your list to listen to. Sends the full text of the review when asked for one release, because the edit form of `music-web` takes it from there |
 | `GET /v1/users/{id}`, `GET /v1/users/{id}/reviews` | A profile and its reviews |
 | `GET /v1/usernames/{username}` | A profile, found by username |
 | `GET /v1/charts?year=&kind=` | The albums, or tracks and singles, from one release year, ranked by the average score of everyone, with the average and the number of scores. `kind` as in a user's chart. Public |
