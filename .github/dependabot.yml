@@ -9,7 +9,7 @@ updates:
       interval: weekly
     ignore:
       - dependency-name: postgres
-        update-types: [version-update:semver-major]
+        update-types: ["version-update:semver-major"]
     groups:
       images:
         patterns: ["*"]
