@@ -51,13 +51,19 @@ cd new-music-agg && go run ./cmd/server
 
 ## Work on a service
 
-The parent records one commit per service. Commit and push inside the service first, then update the parent:
+Changes reach `main` through a pull request, in every service and here. The parent records one commit per service. Merge the service's pull request first, then update the parent with a pull request of its own:
 
 ```sh
+git -C new-music-agg switch main
+git -C new-music-agg pull
+git switch -c update-new-music-agg
 git add new-music-agg
 git commit -m "Update new-music-agg"
-git push
+git push -u origin update-new-music-agg
+gh pr create --fill
 ```
+
+CI fails if a service points to a commit that is not on its `main`.
 
 `git submodule update` checks out the recorded commit with no branch, so run `git switch main` inside a service before editing it.
 
