@@ -88,6 +88,7 @@ Resources:
               - PUT
             AllowedHeaders:
               - Content-Type
+              - If-None-Match
       VersioningConfiguration:
         Status: Enabled
       LifecycleConfiguration:
