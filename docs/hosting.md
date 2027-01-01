@@ -56,6 +56,8 @@ docker compose up --build -d
 
 Build the web app for the Apache host with `VITE_API_URL=https://musicapi.ssingh.net npm run build`, and add `https://music.ssingh.net/callback` in Spotify's dashboard.
 
+After a Kafka update, the version before it can still be started on the same volume. That ends with `kafka-features.sh upgrade`, so run that only when going back is no longer wanted.
+
 ## Backups
 
 The scripts are in `deploy/backup`, and the AWS side is in `deploy/aws/storage.yaml`. They are tested on a computer, not on AWS yet.
