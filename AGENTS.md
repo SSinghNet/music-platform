@@ -11,7 +11,7 @@ Before working inside `new-music-agg/`, `music-metadata/`, `music-central/`, `mu
 ## Submodules
 
 - Run `git switch main` inside a service before editing it. `git submodule update` leaves it on a detached commit.
-- Commit and push inside the service first. Then commit the new pointer here with `git add <service>`.
+- Merge the change into the service's `main` through a pull request first. Then commit the new pointer here with `git add <service>`, also through a pull request.
 - A change to service code never belongs in a parent commit, only the pointer does.
 - For a contract change, push and tag `music-contracts` first, then update the version in each service that uses it.
 
