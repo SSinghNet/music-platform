@@ -31,6 +31,95 @@ Do this before starting the server, because the API stores its images there.
 2. Open the email from AWS and confirm the address. No alerts are sent before that. The alarm goes off once until the first backup is made.
 3. Create an access key for the image user, shown as `ImageUserName` in the stack's outputs. It becomes `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` in `.env`.
 
+## Set up the server
+
+These steps are for Ubuntu 26.04, signed in as the user that the provider created. They were run on 2027-01-01 on a simulated server. Not tested there: the swap file, signing in over SSH, the restart at night, and everything at the provider.
+
+1. Give the server a fixed IP address, and point the DNS record of the API to it.
+2. In the provider's firewall, open TCP port 443 for everyone and port 22 for SSH, and close everything else, also port 80. If your own address never changes, open port 22 only for that address. Use the provider's firewall and not `ufw`, because Docker's ports go past `ufw`.
+3. Update the system and install what the next steps need:
+
+   ```sh
+   sudo apt update && sudo apt upgrade -y
+   sudo apt install -y ca-certificates curl git unattended-upgrades awscli
+   ```
+
+4. Install Docker from its own package source:
+
+   ```sh
+   sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+   sudo tee /etc/apt/sources.list.d/docker.sources <<END
+   Types: deb
+   URIs: https://download.docker.com/linux/ubuntu
+   Suites: $(. /etc/os-release && echo "$VERSION_CODENAME")
+   Components: stable
+   Architectures: $(dpkg --print-architecture)
+   Signed-By: /etc/apt/keyrings/docker.asc
+   END
+   sudo apt update
+   sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+   sudo usermod -aG docker "$USER"
+   ```
+
+   Sign out and in again, so that `docker` works without `sudo`. Anyone in the `docker` group has full control of the server.
+
+5. Allow SSH only with a key. Before this, check that you can sign in with your key:
+
+   ```sh
+   sudo tee /etc/ssh/sshd_config.d/00-keys-only.conf <<END
+   PasswordAuthentication no
+   KbdInteractiveAuthentication no
+   PermitRootLogin no
+   END
+   sudo systemctl restart ssh
+   sudo sshd -T | grep -E '^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin) '
+   ```
+
+   All three lines must end with `no`. Keep this session open until a second one works.
+
+6. Install updates of the system and Docker automatically. If one needs a restart, the server restarts at 09:00 in its own time zone, usually UTC, between the backup and the scrape. The API is down meanwhile, and also for a moment when Docker is updated:
+
+   ```sh
+   sudo tee /etc/apt/apt.conf.d/52-music-platform <<'END'
+   APT::Periodic::Update-Package-Lists "1";
+   APT::Periodic::Unattended-Upgrade "1";
+   Unattended-Upgrade::Origins-Pattern { "site=download.docker.com"; };
+   Unattended-Upgrade::Automatic-Reboot "true";
+   Unattended-Upgrade::Automatic-Reboot-Time "09:00";
+   END
+   sudo unattended-upgrade --dry-run --debug
+   ```
+
+7. Add a swap file of 2 GB, because building images needs up to about 2 GB of memory next to the running platform:
+
+   ```sh
+   sudo fallocate -l 2G /swapfile
+   sudo chmod 600 /swapfile
+   sudo mkswap /swapfile
+   sudo swapon /swapfile
+   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+   swapon --show
+   ```
+
+8. Keep logs across restarts, 500 MB at most:
+
+   ```sh
+   sudo mkdir -p /etc/systemd/journald.conf.d
+   sudo tee /etc/systemd/journald.conf.d/size.conf <<END
+   [Journal]
+   Storage=persistent
+   SystemMaxUse=500M
+   END
+   sudo systemctl restart systemd-journald
+   ```
+
+9. Get this repo:
+
+   ```sh
+   sudo install -d -o "$USER" /opt/music-platform
+   git clone --recurse-submodules https://github.com/SSinghNet/music-platform /opt/music-platform
+   ```
+
 ## Production Compose file
 
 `deploy/production/compose.yaml` is added on top of `docker-compose.yml`. It puts Caddy in front of the API, leaves out the local `s3` and `web` containers, uses AWS S3 for images, and refuses to start without its secrets.
