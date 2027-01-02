@@ -342,3 +342,39 @@ Statuses: **ready**, **waiting** (on another task or a date), **blocked** (on a 
 - Following users: removed on 2026-12-31, see task 20. `/users/{username}/followers` and `/users/{username}/following` show the page for an unknown address.
 - Menu: since 2026-12-31 the order is New music, Charts, Reviews and Library, then a line, then Releases, Artists, Labels and Tags. Visitors do not see Library.
 - The main menu scrolls sideways where its items do not fit, and fades out on the side that has more.
+
+## 38. Audit of the whole platform
+
+- Status: waiting, paused by the owner on 2027-01-01. To go on, say "continue the audit"
+- Repos: all
+- What: security, backend, performance, infrastructure, web app, design and code organization, each reviewed on its own, with fixes that a second person checks. The detailed notes are kept out of the repos, in `.audit/` on the owner's Mac. Start with `.audit/HANDOFF.md`.
+- Done: 14 of 24 areas are reviewed and 89 findings are fixed and merged. Among them: imports go on after an outage, old reviews are not lost when a release is deleted, tag changes by the admin stay, an artist whose name is only similar needs proof, and old pages of XXL and The Needle Drop can be read.
+- Left, in this order:
+  1. Review and merge the open pull requests: `music-central` 47, 43, 49 and 51, `music-web` 47, 45 and 46, `music-metadata` 21, `new-music-agg` 12, and 42 in this repo. `music-web` 46 waits until `music-central` 51 runs.
+  2. Finish `docs/hosting.md`: updating, going back to an older version, and recovery on a new server. The branch `audit/hosting-docs` has the steps to set up a server.
+  3. Update the pointers and the local stack.
+  4. Fix the remaining small findings, and do the small refactors.
+  5. Review the other areas: the rest of backups and failures, tests, API and database speed, web app speed, long running, correctness of the web app, accessibility, looks, use, and docs.
+  6. A second round over everything that changed, with new eyes on sign-in, untrusted input, imports and the state of the web app.
+  7. Protect the `main` branches on GitHub, and turn on Dependabot alerts.
+- Done when: a round finds nothing new of medium weight or more, all checks pass, and the final report is given.
+
+## 39. Backfill old roundups from every source
+
+- Status: blocked on decisions of the owner
+- Repos: `new-music-agg`, maybe `music-central`
+- What: the published site should have the old roundups of every source. One scrape reads at most 50 pages, and always all sources. That reaches back to roughly 2014 to 2022, depending on the source (estimates), and to July 2024 for The Needle Drop. NPR's feed has only its newest 300 entries, back to March 2025, and loses about one a week.
+- Fifty pages are very roughly 10,000 releases, which take about a day and a half to import.
+- To decide:
+  - May a scrape read one source, and start at a chosen page? Then it can go past 50 pages and go on after a stop. It changes ADR 8 in `new-music-agg`.
+  - Five stored releases got a new ID from the scraper. Update them first, or a deep scrape shows the same source twice for four of them and imports one again.
+  - Run 9 pages soon, to get 17 NPR albums before they drop out of the feed? It reads the other sources too and adds their releases.
+
+## 40. Before the real import of the old site
+
+- Status: waiting on the second round of task 38
+- Repos: `music-ssingh-migration`, `music-central`
+- What: the problems found so far that could lose reviews are fixed. Before the run in task 6:
+  1. Check the import again with new eyes, in the second round of task 38.
+  2. Count the old albums without a release date. In tests with the stored albums, none with a date lost its match through the new artist rule, and about 1 in 100 without one did. Those wait on the Pending page with their score and review.
+  3. Back up the database.
